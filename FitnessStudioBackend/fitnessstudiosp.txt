@@ -1,0 +1,215 @@
+fitnessstudiosp
+
+-- SIGNUP SP
+CREATE PROCEDURE Signup 
+@FirstName VARCHAR(50),
+@LastName VARCHAR(50),
+@PhoneNo VARCHAR(15),
+@Email VARCHAR(100),
+@Password VARCHAR(200),
+@UserType INT,
+@CreatedAt DATETIME
+AS
+BEGIN
+
+SET NOCOUNT ON;
+
+INSERT INTO UserMasters(FirstName, LastName, PhoneNo, Email,Password, UserType, CreatedBy, CreatedAt, UpdatedAt, UpdatedBy)
+VALUES(@FirstName, @LastName, @PhoneNo, @Email, @Password, @UserType, 0, @CreatedAt, @CreatedAt, 0);
+
+SELECT TOP 1 * FROM UserMasters where UserID = SCOPE_IDENTITY();
+END;
+
+EXEC Signup @FirstName = 'Smit', @LastName = 'Bhatt', @PhoneNo = '9426735902', @Email = 'smit@swamiinfotech.in', @Password = 'Swami@123', @UserType = '0', @CreatedAt = '';
+
+-- Get All Users SP
+CREATE PROCEDURE GetAllUsers
+AS
+SELECT * FROM UserMasters
+GO
+
+EXEC GetAllUsers
+
+-- SUPER ADMIN Login SP
+CREATE PROCEDURE SuperAdminLogin
+@PhoneNo VARCHAR(15),
+@Password VARCHAR(200)
+AS
+SELECT TOP 1 * FROM UserMasters where PhoneNo = @PhoneNo AND Password = @Password AND UserType = 0
+GO
+
+EXEC SuperAdminLogin @PhoneNo = '9426735902', @Password = 'Swami@123'
+
+-- GYM ADMIN LOGIN SP
+CREATE PROCEDURE GymAdminLogin
+@PhoneNo VARCHAR(15),
+@Password VARCHAR(200)
+AS
+SELECT TOP 1 * FROM UserMasters where PhoneNo = @PhoneNo AND Password = @Password AND UserType = 1
+GO
+
+EXEC GymAdminLogin @PhoneNo = '9426735902', @Password = 'Swami@123'
+
+-- GYM STAFF LOGIN SP
+CREATE PROCEDURE GymStaffLogin
+@PhoneNo VARCHAR(15),
+@Password VARCHAR(200)
+AS
+SELECT TOP 1 * FROM UserMasters where PhoneNo = @PhoneNo AND Password = @Password AND UserType = 2
+GO
+
+EXEC GymStaffLogin @PhoneNo = '9426735902', @Password = 'Swami@123'
+
+-- GYM MEMBER LOGIN SP
+CREATE PROCEDURE GymMemberLogin
+@PhoneNo VARCHAR(15),
+@Password VARCHAR(200)
+AS
+SELECT TOP 1 * FROM UserMasters where PhoneNo = @PhoneNo AND Password = @Password AND UserType = 3
+GO
+
+EXEC GymMemberLogin @PhoneNo = '9426735902', @Password = 'Swami@123'
+
+CREATE PROCEDURE SendOTP
+@PhoneNo VARCHAR(15),
+@OTP VARCHAR(6),
+@IsValidTill DATETIME,
+@CreatedAt DATETIME
+AS
+BEGIN
+SET NOCOUNT ON
+INSERT INTO AuthOTPMasters (OTP, PhoneNo, IsValidTill, IsUsed, CreatedAt, CreatedBy, UpdatedAt, UpdatedBy)
+VALUES(@OTP, @PhoneNo, @IsValidTill, 0, @CreatedAt, 0, @CreatedAt, 0)
+
+SELECT TOP 1 * FROM AuthOTPMasters where AuthOTPID = SCOPE_IDENTITY()
+END
+
+EXEC SendOTP @PhoneNo = '9426735902', @OTP = '666666', @IsValidTill = '', @CreatedAt = ''
+
+CREATE PROCEDURE VerifyOTP
+@AuthOTPID INT,
+@OTP VARCHAR(6),
+@IsValidTill DATETIME
+AS
+BEGIN
+Update AuthOTPMasters set IsUsed = 1, UpdatedAt = @IsValidTill where AuthOTPID = @AuthOTPID AND IsValidTill > @IsValidTill
+END
+
+EXEC VerifyOTP @AuthOTPID = 1, @OTP = '666666' , @IsValidTill = ''
+
+CREATE PROCEDURE UpdatePassword
+@PhoneNo VARCHAR(15),
+@Password VARCHAR(200)
+AS
+BEGIN
+Update UserMasters set Password = @Password where PhoneNo = @PhoneNo
+SELECT TOP 1 * FROM UserMasters where PhoneNo = @PhoneNo
+END
+
+EXEC UpdatePassword @PhoneNo = '9426735902', @Password = 'Swami@1234'
+
+--Subscription Flow Super Admin SP
+CREATE PROCEDURE AddSubscriptionSP
+@UserID INT,
+@SubscriptionTitle VARCHAR(100),
+@SubscriptionDescription VARCHAR(300),
+@Duration INT,
+@MaximumStaffLimit INT,
+@SubscriptionPrice FLOAT,
+@CreatedAt DATETIME
+AS
+BEGIN
+INSERT INTO SubscriptionMasters (SubscriptionTitle, SubscriptionDescription, Duration, MaximumStaffLimit, SubscriptionPrice, CreatedBy, CreatedAt, UpdatedAt, UpdatedBy)
+VALUES(@SubscriptionTitle, @SubscriptionDescription, @Duration, @MaximumStaffLimit, @SubscriptionPrice, @UserID, @CreatedAt, @CreatedAt,0)
+
+Select TOP 1 * from SubscriptionMasters where SubscriptionID = SCOPE_IDENTITY()
+END
+
+EXEC AddSubscriptionSP @UserID = 1, @SubscriptionTitle = 'Monthly', @SubscriptionDescription = 'Hello', @Duration = 1, @MaximumStaffLimit = 4, @SubscriptionPrice = 5, @CreatedAt = ''
+
+CREATE PROCEDURE GetAllSubscriptions
+AS
+SELECT * FROM SubscriptionMasters
+GO
+
+EXEC GetAllSubscriptions
+
+CREATE PROCEDURE DeleteSubscriptionFrom
+@SubscriptionID INT
+AS
+BEGIN
+DELETE FROM SubscriptionMasters where SubscriptionID = @SubscriptionID
+END
+
+EXEC DeleteSubscriptionFrom @SubscriptionID = 1
+
+CREATE PROCEDURE UpdateSubscriptionDetails
+@UserID INT,
+@SubscriptionID INT,
+@SubscriptionTitle VARCHAR(100),
+@SubscriptionDescription VARCHAR(300),
+@Duration INT,
+@MaximumStaffLimit INT,
+@SubscriptionPrice FLOAT,
+@UpdatedAt DATETIME
+AS
+BEGIN
+UPDATE SubscriptionMasters set
+SubscriptionTitle = @SubscriptionTitle,
+SubscriptionDescription = @SubscriptionDescription,
+SubscriptionPrice = @SubscriptionPrice,
+Duration = @Duration,
+MaximumStaffLimit = @MaximumStaffLimit,
+UpdatedAt = @UpdatedAt,
+UpdatedBy = @UserID
+WHERE SubscriptionID = @SubscriptionID
+Select TOP 1 * from SubscriptionMasters where SubscriptionID = @SubscriptionID
+END
+
+EXEC UpdateSubscriptionDetails @UserID = 1, @SubscriptionID = 2, @SubscriptionTitle = 'yoooo', @SubscriptionDescription = '', @Duration = 1, @MaximumStaffLimit = 2, @SubscriptionPrice = 3454, @UpdatedAt = ''
+
+-- SUPPORT TYPE
+CREATE PROCEDURE AddSupportType
+@UserID INT,
+@SupportType VARCHAR(200),
+@CreatedAt DATETIME
+AS
+BEGIN
+
+SET NOCOUNT OFF;
+INSERT SupportTypeMasters(SupportType, CreatedAt, CreatedBy, UpdatedAt,UpdatedBy)
+Values(@SupportType, @CreatedAt, @UserID, @CreatedAt, 0)
+
+SELECT TOP 1 * FROM SupportTypeMasters where SupportTypeID = SCOPE_IDENTITY()
+END
+
+EXEC AddSupportType @UserID = 1, @SupportType = '', @CreatedAt = ''
+
+CREATE PROCEDURE GetAllSupportType
+AS
+SELECT * FROM SupportTypeMasters 
+GO
+
+EXEC GetAllSupportType
+
+CREATE PROCEDURE DeleteSupportType
+@SupportTypeID INT
+AS
+BEGIN
+
+DELETE FROM SupportTypeMasters where SupportTypeID = @SupportTypeID
+END
+
+EXEC DeleteSupportType @SupportTypeID = 4
+
+CREATE PROCEDURE UpdateSupportType
+@UserID INT,
+@SupportTypeID INT,
+@SupportType VARCHAR(200),
+@UpdatedAt DATETIME
+AS
+BEGIN
+Update SupportTypeMasters Set SupportType = @SupportType, UpdatedAt = @UpdatedAt, UpdatedBy = @UserID where SupportTypeID = @SupportTypeID
+END
+
+EXEC UpdateSupportType @UserID = 2, @SupportTypeID = 5, @SupportType = 'Yoo', @UpdatedAt = ''

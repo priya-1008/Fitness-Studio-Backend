@@ -1,0 +1,525 @@
+﻿using DataModels;
+using DataModels.DBModels;
+using DataModels.IOModels;
+using FitnessStudioBackend.CodeHelpers;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Newtonsoft.Json;
+
+namespace FitnessStudioBackend.Controllers
+{
+    [ApiController]
+    [Authorize]
+    [Route("[controller]")]
+    public class AuthController : ControllerBase
+    {
+        public readonly FitnessStudioDBContext _context;
+        public AuthController(FitnessStudioDBContext context)
+        {
+            this._context = context;
+        }
+
+        [HttpGet("Test")]
+        [AllowAnonymous]
+        public IActionResult Test()
+        {
+            return Ok("Testing Done");
+        }
+
+        [AllowAnonymous]
+        [HttpGet("GetTempToken")]
+        public string GetTempToken(int UserID)
+        {
+            return Common.GetToken(UserID);
+        }
+
+        [AllowAnonymous]
+        [HttpPost("EncryptData")]
+        public string GetEncryptedData(string PlainText)
+        {
+            return CryptoHelper.EncyptData(PlainText);
+        }
+
+        [AllowAnonymous]
+        [HttpPost("DecryptData")]
+        public string GetDecryptedData(string CipherText)
+        {
+            return CryptoHelper.DecryptData(CipherText);
+        }
+
+        [AllowAnonymous]
+        [HttpPost("Signup")]
+        public async Task<ResponseModel> Signup(SignupInputModel InputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                if (string.IsNullOrEmpty(InputModel.Email))
+                {
+                    res.Data = new object();
+                    res.Message = "Please Enter proper email";
+                    res.Status = false;
+                    return res;
+                }
+                if (string.IsNullOrEmpty(InputModel.PhoneNo))
+                {
+                    res.Data = new object();
+                    res.Message = "Please Enter proper Phone No";
+                    res.Status = false;
+                    return res;
+                }
+                if (string.IsNullOrEmpty(InputModel.Password))
+                {
+                    res.Data = new object();
+                    res.Message = "Please Enter proper password";
+                    res.Status = false;
+                    return res;
+                }
+                if (string.IsNullOrEmpty(InputModel.FirstName) || string.IsNullOrEmpty(InputModel.LastName))
+                {
+                    res.Data = new object();
+                    res.Message = "Please Enter proper value";
+                    res.Status = false;
+                    return res;
+                }
+                var existinguser = await _context.UserMasters.AnyAsync(x => x.Email.ToLower().Trim() == InputModel.Email.ToLower().Trim()
+                                                                    || x.PhoneNo.ToLower().Trim() == InputModel.PhoneNo.ToLower().Trim());
+                if (existinguser)
+                {
+                    res.Data = new object();
+                    res.Message = "Already User Exists From Phonenumber or Email";
+                    res.Status = false;
+                    return res;
+                }
+
+                await _context.Database.ExecuteSqlInterpolatedAsync
+                ($@"EXEC Signup 
+                @FirstName = {InputModel.FirstName}, 
+                @LastName = {InputModel.LastName}, 
+                @PhoneNo = {InputModel.PhoneNo},
+                @Email = {InputModel.Email}, 
+                @Password = {CryptoHelper.EncyptData(InputModel.Password)}, 
+                @UserType = {0}, 
+                @CreatedAt = {DateTime.Now}");
+
+                var user = await _context.UserMasters.FirstOrDefaultAsync(x => x.PhoneNo.ToLower() == InputModel.PhoneNo.ToLower());
+
+                var loginResponseData = JsonConvert.DeserializeObject<SignupResponseModel>(JsonConvert.SerializeObject(user));
+                loginResponseData!.Token = Common.GetToken(loginResponseData.UserID);
+                if (loginResponseData is not null)
+                {
+                    res.Status = true;
+                    res.Message = "Signup success !!";
+                    res.Data = loginResponseData;
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "An Error Occured While Signup";
+                    res.Status = false;
+                }
+            }
+            catch (Exception)
+            {
+                res.Message = "An Error Occured While Signing Up";
+                res.Status = false;
+            }
+            return res;
+        }
+
+        [AllowAnonymous]
+        [HttpPost("SuperAdminLogin")]
+        public async Task<ResponseModel> SuperAdminLogin(LoginInputModel InputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                if (string.IsNullOrEmpty(InputModel.PhoneNo))
+                {
+                    res.Data = new object();
+                    res.Message = "Please Enter proper Phone Number";
+                    res.Status = false;
+                    return res;
+                }
+                if (string.IsNullOrEmpty(InputModel.Password))
+                {
+                    res.Data = new object();
+                    res.Message = "Please Enter proper password";
+                    res.Status = false;
+                    return res;
+                }
+                var password = CryptoHelper.EncyptData(InputModel.Password);
+                var user = await _context.UserMasters
+                .FromSqlInterpolated($@"EXEC SuperAdminLogin 
+                @PhoneNo = {InputModel.PhoneNo}, 
+                @Password = {CryptoHelper.EncyptData(InputModel.Password)}").ToListAsync();
+                if (user.Count() != 0)
+                {
+                    var userdata = user.First();
+                    if (userdata != null)
+                    {
+                        var loginResponseData = JsonConvert.DeserializeObject<SignupResponseModel>(JsonConvert.SerializeObject(userdata));
+                        loginResponseData!.Token = Common.GetToken(loginResponseData.UserID);
+
+                        res.Status = true;
+                        res.Message = "Login successful!";
+                        res.Data = loginResponseData;
+                    }
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "Invalid Credentials";
+                    res.Status = false;
+                }
+            }
+            catch (Exception)
+            {
+                res.Status = false;
+                res.Message = "An error occurred while logging in";
+            }
+            return res;
+        }
+
+        [AllowAnonymous]
+        [HttpPost("GymAdminLogin")]
+        public async Task<ResponseModel> GymAdminLogin(LoginInputModel InputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                if (string.IsNullOrEmpty(InputModel.PhoneNo))
+                {
+                    res.Data = new object();
+                    res.Message = "Please Enter proper Phone Number";
+                    res.Status = false;
+                    return res;
+                }
+                if (string.IsNullOrEmpty(InputModel.Password))
+                {
+                    res.Data = new object();
+                    res.Message = "Please Enter proper password";
+                    res.Status = false;
+                    return res;
+                }
+                var password = CryptoHelper.EncyptData(InputModel.Password);
+                var user = await _context.UserMasters
+                .FromSqlInterpolated($@"EXEC GymAdminLogin 
+                @PhoneNo = {InputModel.PhoneNo}, 
+                @Password = {CryptoHelper.EncyptData(InputModel.Password)}").ToListAsync();
+                if (user.Count() != 0)
+                {
+                    var userdata = user.First();
+                    if (userdata != null)
+                    {
+                        var loginResponseData = JsonConvert.DeserializeObject<SignupResponseModel>(JsonConvert.SerializeObject(userdata));
+                        loginResponseData!.Token = Common.GetToken(loginResponseData.UserID);
+
+                        res.Status = true;
+                        res.Message = "Login successful!";
+                        res.Data = loginResponseData;
+                    }
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "Invalid Credentials";
+                    res.Status = false;
+                }
+            }
+            catch (Exception)
+            {
+                res.Status = false;
+                res.Message = "An error occurred while logging in";
+            }
+            return res;
+        }
+
+        [AllowAnonymous]
+        [HttpPost("GymStaffLogin")]
+        public async Task<ResponseModel> GymStaffLogin(LoginInputModel InputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                if (string.IsNullOrEmpty(InputModel.PhoneNo))
+                {
+                    res.Data = new object();
+                    res.Message = "Please Enter proper Phone Number";
+                    res.Status = false;
+                    return res;
+                }
+                if (string.IsNullOrEmpty(InputModel.Password))
+                {
+                    res.Data = new object();
+                    res.Message = "Please Enter proper password";
+                    res.Status = false;
+                    return res;
+                }
+                var password = CryptoHelper.EncyptData(InputModel.Password);
+                var user = await _context.UserMasters
+                .FromSqlInterpolated($@"EXEC GymStaffLogin 
+                @PhoneNo = {InputModel.PhoneNo}, 
+                @Password = {CryptoHelper.EncyptData(InputModel.Password)}").ToListAsync();
+                if (user.Count() != 0)
+                {
+                    var userdata = user.First();
+                    if (userdata != null)
+                    {
+                        var loginResponseData = JsonConvert.DeserializeObject<SignupResponseModel>(JsonConvert.SerializeObject(userdata));
+                        loginResponseData!.Token = Common.GetToken(loginResponseData.UserID);
+
+                        res.Status = true;
+                        res.Message = "Login successful!";
+                        res.Data = loginResponseData;
+                    }
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "Invalid Credentials";
+                    res.Status = false;
+                }
+            }
+            catch (Exception)
+            {
+                res.Status = false;
+                res.Message = "An error occurred while logging in";
+            }
+            return res;
+        }
+
+        [AllowAnonymous]
+        [HttpPost("GymMemberLogin")]
+        public async Task<ResponseModel> GymMemberLogin(LoginInputModel InputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                if (string.IsNullOrEmpty(InputModel.PhoneNo))
+                {
+                    res.Data = new object();
+                    res.Message = "Please Enter proper Phone Number";
+                    res.Status = false;
+                    return res;
+                }
+                if (string.IsNullOrEmpty(InputModel.Password))
+                {
+                    res.Data = new object();
+                    res.Message = "Please Enter proper password";
+                    res.Status = false;
+                    return res;
+                }
+                var password = CryptoHelper.EncyptData(InputModel.Password);
+                var user = await _context.UserMasters
+                .FromSqlInterpolated($@"EXEC GymMemberLogin 
+                @PhoneNo = {InputModel.PhoneNo}, 
+                @Password = {CryptoHelper.EncyptData(InputModel.Password)}").ToListAsync();
+                if (user.Count() != 0)
+                {
+                    var userdata = user.First();
+                    if (userdata != null)
+                    {
+                        var loginResponseData = JsonConvert.DeserializeObject<SignupResponseModel>(JsonConvert.SerializeObject(userdata));
+                        loginResponseData!.Token = Common.GetToken(loginResponseData.UserID);
+
+                        res.Status = true;
+                        res.Message = "Login successful!";
+                        res.Data = loginResponseData;
+                    }
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "Invalid Credentials";
+                    res.Status = false;
+                }
+            }
+            catch (Exception)
+            {
+                res.Status = false;
+                res.Message = "An error occurred while logging in";
+            }
+            return res;
+        }
+
+        [AllowAnonymous]
+        [HttpPost("SendOTP")]
+        public async Task<ResponseModel> SendOTP(SendOTPInputModel InputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                if (string.IsNullOrEmpty(InputModel.PhoneNo))
+                {
+                    res.Data = new object();
+                    res.Message = "Please Enter proper Phone Number";
+                    res.Status = false;
+                    return res;
+                }
+                var existingemail = await _context.UserMasters.AnyAsync(x => x.PhoneNo.ToLower() == InputModel.PhoneNo.ToLower());
+                if (existingemail)
+                {
+                    var datetime = DateTime.Now;
+                    var otp = Common.GetRandomNumber(4);
+                    var sendotp = await _context.AuthOTPMasters
+                    .FromSqlInterpolated($@"EXEC SendOTP 
+                    @PhoneNo = {InputModel.PhoneNo}, 
+                    @OTP = {otp}, 
+                    @IsValidTill = {DateTime.Now.AddMinutes(30)}, 
+                    @CreatedAt = {DateTime.Now}")
+                    .ToListAsync();
+                    if (sendotp.Count() != 0)
+                    {
+                        var otpdata = sendotp.First();
+                        var message = "";
+
+                        // if (sendmail)
+                        // {
+                        res.Data = otpdata;
+                        res.Message = "OTP Sent Successfully";
+                        res.Status = true;
+                        // }
+                        // else
+                        // {
+                        //     res.Data = otpdata;
+                        //     res.Message = "Unable to Send OTP";
+                        //     res.Status = false;
+                        // }
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Message = "Unable to Generate OTP";
+                        res.Status = false;
+                    }
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "This Email Doesn't Exists as User";
+                    res.Status = false;
+                }
+            }
+            catch (Exception)
+            {
+                res.Message = "An Error Occured While Sending OTP";
+                res.Status = false;
+            }
+            return res;
+        }
+
+        [AllowAnonymous]
+        [HttpPost("VerifyOTP")]
+        public async Task<ResponseModel> VerifyOTP(VerifyOTPInputModel InputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                if (string.IsNullOrEmpty(InputModel.OTP))
+                {
+                    res.Data = new object();
+                    res.Message = "Please Enter proper OTP";
+                    res.Status = false;
+                    return res;
+                }
+                var datetime = DateTime.Now;
+                    var verifyotp = await _context.Database.
+                    ExecuteSqlInterpolatedAsync($@"EXEC VerifyOTP 
+                    @AuthOTPID = {InputModel.AuthOTPID}, 
+                    @OTP = {InputModel.OTP}, 
+                    @IsValidTill = {DateTime.Now}");
+                if (verifyotp != 0)
+                {
+                    res.Data = new object();
+                    res.Message = "OTP Verification Done Successfully";
+                    res.Status = true;
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "OTP Already Used or Not Valid";
+                    res.Status = false;
+                }
+            }
+            catch (Exception)
+            {
+                res.Message = "An Error Occured While Verifying OTP";
+                res.Status = false;
+            }
+            return res;
+        }
+
+        [AllowAnonymous]
+        [HttpPost("UpdatePassword")]
+        public async Task<ResponseModel> UpdatePassword(ChangePasswordInputModel InputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                if (string.IsNullOrEmpty(InputModel.Password))
+                {
+                    res.Data = new object();
+                    res.Message = "Please Enter proper password";
+                    res.Status = false;
+                    return res;
+                }
+                var password = CryptoHelper.EncyptData(InputModel.Password);
+                var changepassword = await _context.UserMasters
+                .FromSqlInterpolated($@"EXEC UpdatePassword 
+                @PhoneNo = {InputModel.PhoneNo}, 
+                @Password = {password}")
+                .ToListAsync();
+                if (changepassword.Count() != 0)
+                {
+                    res.Data = new object();
+                    res.Message = "Password Changed Successfully";
+                    res.Status = true;
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "Unable to find user with this Email";
+                    res.Status = false;
+                }
+            }
+            catch (Exception)
+            {
+                res.Message = "An Error Occured While Changing Password";
+                res.Status = false;
+            }
+            return res;
+        }
+
+        [HttpGet("GetAllUsers")]
+        public async Task<ResponseModel> GetAllUsers()
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var getallusers = await _context.UserMasters.
+                FromSqlInterpolated($"EXEC GetAllUsers").ToListAsync();
+                if (getallusers.Count() != 0)
+                {
+                    res.Data = getallusers;
+                    res.Message = "Users Fetched Successfully";
+                    res.Status = true;
+                }
+                else
+                {
+                    res.Data = new List<UserMaster>();
+                    res.Message = "Users not found";
+                    res.Status = false;
+                }
+            }
+            catch (Exception)
+            {
+                res.Message = "An error occurred while processing your request.";
+                res.Status = false;
+            }
+            return res;
+        }
+
+    }
+}
