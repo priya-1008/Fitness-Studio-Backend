@@ -11,6 +11,7 @@ namespace DataModels.IOModels
     }
     public class UpdateSubscriptionInputModel
     {
+
         public int UserID { get; set; }
         public int SubscriptionID { get; set; }
         public string SubscriptionTitle { get; set; } = string.Empty;

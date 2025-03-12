@@ -3,6 +3,7 @@ using DataModels.DBModels;
 using DataModels.IOModels;
 using FitnessStudioBackend.CodeHelpers;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
@@ -88,20 +89,33 @@ namespace FitnessStudioBackend.Controllers
                 if (existinguser)
                 {
                     res.Data = new object();
-                    res.Message = "Already User Exists From Phonenumber or Email";
+                    res.Message = "Already User Exists From Phone number or Email";
                     res.Status = false;
                     return res;
                 }
 
-                await _context.Database.ExecuteSqlInterpolatedAsync
-                ($@"EXEC Signup 
-                @FirstName = {InputModel.FirstName}, 
-                @LastName = {InputModel.LastName}, 
-                @PhoneNo = {InputModel.PhoneNo},
-                @Email = {InputModel.Email}, 
-                @Password = {CryptoHelper.EncyptData(InputModel.Password)}, 
-                @UserType = {0}, 
-                @CreatedAt = {DateTime.Now}");
+                //await _context.Database.ExecuteSqlInterpolatedAsync
+                //($@"EXEC Signup 
+                //@FirstName = {InputModel.FirstName}, 
+                //@LastName = {InputModel.LastName}, 
+                //@PhoneNo = {InputModel.PhoneNo},
+                //@Email = {InputModel.Email}, 
+                //@Password = {CryptoHelper.EncyptData(InputModel.Password)}, 
+                //@UserType = {0}, 
+                //@CreatedAt = {DateTime.Now}");
+
+                var InputData = JsonConvert.DeserializeObject<UserMaster>(JsonConvert.SerializeObject(InputModel)) ?? new();
+                InputData.Email = InputData.Email;
+                InputData.PhoneNo = InputData.PhoneNo;
+                InputData.FirstName = InputData.FirstName;
+                InputData.LastName = InputData.LastName;
+                InputData.Password = CryptoHelper.EncyptData(InputData.Password);
+                InputData.CreatedAt = DateTime.Now;
+                InputData.UserType = InputData.UserType;
+                await _context.UserMasters.AddAsync(InputData);
+                await _context.SaveChangesAsync();
+
+                var UserData = _context.UserMasters.FirstOrDefault(b => b.Email == InputData.Email);
 
                 var user = await _context.UserMasters.FirstOrDefaultAsync(x => x.PhoneNo.ToLower() == InputModel.PhoneNo.ToLower());
 
@@ -116,13 +130,13 @@ namespace FitnessStudioBackend.Controllers
                 else
                 {
                     res.Data = new object();
-                    res.Message = "An Error Occured While Signup";
+                    res.Message = "An Error Occur While Signup";
                     res.Status = false;
                 }
             }
             catch (Exception)
             {
-                res.Message = "An Error Occured While Signing Up";
+                res.Message = "An Error Occur While Signing Up";
                 res.Status = false;
             }
             return res;
@@ -150,15 +164,24 @@ namespace FitnessStudioBackend.Controllers
                     return res;
                 }
                 var password = CryptoHelper.EncyptData(InputModel.Password);
-                var user = await _context.UserMasters
-                .FromSqlInterpolated($@"EXEC SuperAdminLogin 
-                @PhoneNo = {InputModel.PhoneNo}, 
-                @Password = {CryptoHelper.EncyptData(InputModel.Password)}").ToListAsync();
-                if (user.Count() != 0)
+                //var user = await _context.UserMasters
+                //.FromSqlInterpolated($@"EXEC SuperAdminLogin 
+                //@PhoneNo = {InputModel.PhoneNo}, 
+                //@Password = {CryptoHelper.EncyptData(InputModel.Password)}").ToListAsync();
+
+                var userdata = await _context.UserMasters.FirstOrDefaultAsync(x => x.PhoneNo == InputModel.PhoneNo);
+                if (userdata != null)
                 {
-                    var userdata = user.First();
-                    if (userdata != null)
+
+                    //if (user.Count() != 0)
+                    //{
+                    //var userdata = user.First();
+                    //if (userdata != null)
+                    //{
+                    InputModel.Password = password;
+                    if (userdata.PhoneNo == InputModel.PhoneNo && userdata.Password == InputModel.Password)
                     {
+
                         var loginResponseData = JsonConvert.DeserializeObject<SignupResponseModel>(JsonConvert.SerializeObject(userdata));
                         loginResponseData!.Token = Common.GetToken(loginResponseData.UserID);
 
@@ -166,6 +189,14 @@ namespace FitnessStudioBackend.Controllers
                         res.Message = "Login successful!";
                         res.Data = loginResponseData;
                     }
+
+                    else
+                    {
+                        res.Status = true;
+                        res.Message = "Password Is Wrong!";
+                        res.Data = new object();
+                    }
+                   
                 }
                 else
                 {
