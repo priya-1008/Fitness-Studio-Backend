@@ -26,35 +26,50 @@ namespace FitnessStudioBackend.Controllers
             var res = new ResponseModel();
             try
             {
-                var user = await _context.UserMasters.AnyAsync(x => x.UserID == InputModel.UserID);
-                if (user)
+                if (InputModel != null)
                 {
-                    var newsub = await _context.SubscriptionMasters.FromSqlInterpolated($@"
-                    EXEC AddSubscriptionSP @UserID = {InputModel.UserID}, 
-                    @SubscriptionTitle = {InputModel.SubscriptionTitle}, 
-                    @SubscriptionDescription = {InputModel.SubscriptionDescription}, 
-                    @Duration = {InputModel.Duration}, 
-                    @MaximumStaffLimit = {InputModel.MaximumStaffLimit}, 
-                    @SubscriptionPrice = {InputModel.SubscriptionPrice}, 
-                    @CreatedAt = {DateTime.Now}").ToListAsync();
-
-                    if (newsub.Count() != 0)
+                    var user = await _context.UserMasters.AnyAsync(x => x.UserID == InputModel.UserID);
+                    if (user)
                     {
-                        res.Data = new object();
-                        res.Message = "Subscription Added Successfully";
+                        //var newsub = await _context.SubscriptionMasters.FromSqlInterpolated($@"
+                        //EXEC AddSubscriptionSP @UserID = {InputModel.UserID}, 
+                        //@SubscriptionTitle = {InputModel.SubscriptionTitle}, 
+                        //@SubscriptionDescription = {InputModel.SubscriptionDescription}, 
+                        //@Duration = {InputModel.Duration}, 
+                        //@MaximumStaffLimit = {InputModel.MaximumStaffLimit}, 
+                        //@SubscriptionPrice = {InputModel.SubscriptionPrice}, 
+                        //@CreatedAt = {DateTime.Now}").ToListAsync();
+
+                        var newsub = new SubscriptionMaster()
+                        {
+                            SubscriptionTitle = InputModel.SubscriptionTitle,
+                            SubscriptionDescription = InputModel.SubscriptionDescription,
+                            SubscriptionPrice = InputModel.SubscriptionPrice,
+                            Duration = InputModel.Duration,
+                            MaximumStaffLimit = InputModel.MaximumStaffLimit
+                        };
+
+                        await _context.SubscriptionMasters.AddAsync(newsub);
+                        await _context.SaveChangesAsync();
+
                         res.Status = true;
+                        res.Data = newsub;
+                        res.Message = "Subscription Added Successfully";
                     }
                     else
                     {
                         res.Data = new object();
-                        res.Message = "Unable to Add Subscription";
+                        res.Message = "Invalid UserID";
                         res.Status = false;
+
                     }
+
                 }
+               
                 else
                 {
                     res.Data = new object();
-                    res.Message = "Invalid UserID";
+                    res.Message = "Unable to Add Subscription";
                     res.Status = false;
                 }
             }
@@ -72,7 +87,7 @@ namespace FitnessStudioBackend.Controllers
             var res = new ResponseModel();
             try
             {
-                var Subscriptions = await _context.SubscriptionMasters.FromSqlInterpolated($"EXEC GetAllSubscriptions").ToListAsync();
+                var Subscriptions = await _context.SubscriptionMasters.ToListAsync();
                 if (Subscriptions.Count() != 0)
                 {
                     res.Data = Subscriptions;
@@ -100,13 +115,16 @@ namespace FitnessStudioBackend.Controllers
             var res = new ResponseModel();
             try
             {
-                var Subscription = await _context.SubscriptionMasters.AnyAsync(x => x.SubscriptionID == SubscriptionID);
-                if (Subscription)
+                var Subscription = await _context.SubscriptionMasters.FirstOrDefaultAsync(x => x.SubscriptionID == SubscriptionID);
+                if (Subscription != null)
                 {
-                    var deleteSubscription = await _context.Database.ExecuteSqlInterpolatedAsync($"EXEC DeleteSubscriptionFrom @SubscriptionID = {SubscriptionID}");
+                    // var deleteSubscription = await _context.Database.ExecuteSqlInterpolatedAsync($"EXEC DeleteSubscriptionFrom @SubscriptionID = {SubscriptionID}");
+                    _context.SubscriptionMasters.Remove(Subscription);
+                    await _context.SaveChangesAsync();
+                    
                     res.Message = "Subscription Deleted Successfully";
-                    res.Status = true;
-                    res.Data = new object();
+                    res.Status= true;
+                    res.Data = Subscription;
                 }
                 else
                 {
@@ -132,23 +150,31 @@ namespace FitnessStudioBackend.Controllers
                 var user = await _context.UserMasters.AnyAsync(x => x.UserID == InputModel.UserID);
                 if (user)
                 {
-                    var subscription = await _context.SubscriptionMasters.AnyAsync(x => x.SubscriptionID == InputModel.SubscriptionID);
-                    if (subscription)
+                    var subscription = await _context.SubscriptionMasters.FirstOrDefaultAsync(x => x.SubscriptionID == InputModel.SubscriptionID);
+                    if (subscription != null)
                     {
-                        var updatesubs = await _context.SubscriptionMasters.FromSqlInterpolated($@"EXEC UpdateSubscriptionDetails 
-                        @UserID = {InputModel.UserID}, 
-                        @SubscriptionID = {InputModel.SubscriptionID}, 
-                        @SubscriptionTitle = {InputModel.SubscriptionTitle}, 
-                        @SubscriptionDescription = {InputModel.SubscriptionDescription}, 
-                        @Duration = {InputModel.Duration}, 
-                        @MaximumStaffLimit = {InputModel.MaximumStaffLimit}, 
-                        @SubscriptionPrice = {InputModel.SubscriptionPrice}, 
-                        @UpdatedAt = {DateTime.Now}").ToListAsync();
+                        //var updatesubs = await _context.SubscriptionMasters.FromSqlInterpolated($@"EXEC UpdateSubscriptionDetails 
+                        //@UserID = {InputModel.UserID}, 
+                        //@SubscriptionID = {InputModel.SubscriptionID}, 
+                        //@SubscriptionTitle = {InputModel.SubscriptionTitle}, 
+                        //@SubscriptionDescription = {InputModel.SubscriptionDescription}, 
+                        //@Duration = {InputModel.Duration}, 
+                        //@MaximumStaffLimit = {InputModel.MaximumStaffLimit}, 
+                        //@SubscriptionPrice = {InputModel.SubscriptionPrice}, 
+                        //@UpdatedAt = {DateTime.Now}").ToListAsync();
+                        subscription.SubscriptionTitle = InputModel.SubscriptionTitle;
+                        subscription.SubscriptionDescription = InputModel.SubscriptionDescription;
+                        subscription.SubscriptionPrice = InputModel.SubscriptionPrice;
+                        subscription.Duration = InputModel.Duration;
+                        subscription.MaximumStaffLimit = InputModel.MaximumStaffLimit;
+
+                        _context.SubscriptionMasters.Update(subscription);
+                        _context.SaveChanges();
 
                         res.Data = new object();
                         res.Message = "Subscription Updated Successfully";
                         res.Status = true;
-                    }
+                   }
                     else
                     {
                         res.Data = new object();

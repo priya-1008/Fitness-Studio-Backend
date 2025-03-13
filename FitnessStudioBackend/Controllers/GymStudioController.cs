@@ -146,7 +146,7 @@ namespace FitnessStudioBackend.Controllers
         }
 
         [HttpGet]
-        [Route("DeleteGymFromGymId/{gymId :int}")]
+        [Route("DeleteGymDetails/{gymId}")]
         public async Task<ResponseModel> DeleteGymFromGymId(int gymId)
         {
             var res = new ResponseModel();

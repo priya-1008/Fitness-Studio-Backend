@@ -235,14 +235,18 @@ namespace FitnessStudioBackend.Controllers
                     return res;
                 }
                 var password = CryptoHelper.EncyptData(InputModel.Password);
-                var user = await _context.UserMasters
-                .FromSqlInterpolated($@"EXEC GymAdminLogin 
-                @PhoneNo = {InputModel.PhoneNo}, 
-                @Password = {CryptoHelper.EncyptData(InputModel.Password)}").ToListAsync();
-                if (user.Count() != 0)
+                //var user = await _context.UserMasters
+                //.FromSqlInterpolated($@"EXEC GymAdminLogin 
+                //@PhoneNo = {InputModel.PhoneNo}, 
+                //@Password = {CryptoHelper.EncyptData(InputModel.Password)}").ToListAsync();
+                //if (user.Count() != 0)
+                //{
+                //    var userdata = user.First();
+                var userdata = await _context.UserMasters.FirstOrDefaultAsync(x=> x.PhoneNo == InputModel.PhoneNo);
+                if (userdata != null)
                 {
-                    var userdata = user.First();
-                    if (userdata != null)
+                    InputModel.Password = password;
+                    if (userdata.PhoneNo == InputModel.PhoneNo && userdata.Password == InputModel.Password)
                     {
                         var loginResponseData = JsonConvert.DeserializeObject<SignupResponseModel>(JsonConvert.SerializeObject(userdata));
                         loginResponseData!.Token = Common.GetToken(loginResponseData.UserID);
@@ -250,6 +254,12 @@ namespace FitnessStudioBackend.Controllers
                         res.Status = true;
                         res.Message = "Login successful!";
                         res.Data = loginResponseData;
+                    }
+                    else
+                    {
+                        res.Status = true;
+                        res.Message = "Password Is Wrong!";
+                        res.Data = new object();
                     }
                 }
                 else
