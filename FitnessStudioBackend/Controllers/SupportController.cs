@@ -1,0 +1,183 @@
+﻿using DataModels;
+using DataModels.DBModels;
+using DataModels.IOModels;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace FitnessStudioBackend.Controllers
+{
+    [Authorize]
+    [ApiController]
+    [Route("[controller]")]
+    public class SupportController : ControllerBase
+    {
+        public readonly FitnessStudioDBContext _context;
+
+        public SupportController(FitnessStudioDBContext context)
+        {
+            this._context = context;
+        }
+
+        [HttpGet]
+        [Route("GetAllSupports")]
+        public async Task<ResponseModel> GetAllSupports()
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var supports = await _context.SupportMasters.ToListAsync();
+                if (supports.Count != 0)
+                {
+                    res.Status = true;
+                    res.Message = "Support  Fetched Successfully";
+                    res.Data = supports;
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "Supports Not Found!";
+                    res.Status = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Status = false;
+                res.Message = ex.Message;
+            }
+            return res;
+        }
+
+        [HttpPost]
+        [Route("AddSupportsDetails")]
+        public async Task<ResponseModel> AddSupports(AddSupportInputModel inputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                if (inputModel != null)
+                {
+                    var user = await _context.UserMasters.AnyAsync(x => x.UserID == inputModel.UserID);
+                    var gym = await _context.GymStudioMasters.AnyAsync(x => x.GymID == inputModel.GymID);
+                    if(user && gym)
+                    {
+                        var newSupport = new SupportMaster()
+                        {
+                            SupportTypeID = inputModel.SupportTypeID,
+                            GymID = inputModel.GymID,
+                            UserID = inputModel.UserID,
+                            SupportTitle = inputModel.SupportTitle,
+                            SupportDescription = inputModel.SupportDescription,
+                            SupportAttachment = inputModel.SupportAttachment,
+                            SupportStatus = inputModel.SupportStatus,
+                            SupportAttachmentType = inputModel.SupportAttachmentType
+                        };
+                        await _context.SupportMasters.AddAsync(newSupport);
+                        await _context.SaveChangesAsync();
+
+                        res.Status = true;
+                        res.Data = newSupport;
+                        res.Message = "New Support Added Successfully";
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Message = "Invalid UserID or GymID";
+                        res.Status = false;
+                    }
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Status = false;
+                    res.Message = "Invalid Input";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Message = ex.Message;
+                res.Status = false;
+            }
+            return res;
+        }
+        [HttpPost]
+        [Route("UpdateSupportDetails")]
+        public async Task<ResponseModel> UpdateSupportDetails(UpdateSupportInputModel inputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                if(inputModel != null)
+                {
+                    var support = await _context.SupportMasters.FirstOrDefaultAsync(x => x.SupportID == inputModel.SupportID);
+                    if (support != null)
+                    {
+                        support.GymID = inputModel.SupportID;
+                        support.UserID = inputModel.UserID;
+                        support.SupportTitle = inputModel.SupportTitle;
+                        support.SupportDescription = inputModel.SupportDescription;
+                        support.SupportAttachment   = inputModel.SupportAttachment;
+                        support.SupportStatus = inputModel.SupportStatus;
+                        support.SupportAttachmentType = inputModel.SupportAttachmentType;
+
+                        _context.SupportMasters.Update(support);
+                        _context.SaveChanges();
+
+                        res.Status=true;
+                        res.Data = support;
+                        res.Message = "Support Details Updated Successfully.";
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Message = "No Supports Found";
+                        res.Status = false;
+                    }
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "Invalid Input";
+                    res.Status = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Message = ex.Message;
+                res.Status = false;
+            }
+            return res;
+        }
+        [HttpGet]
+        [Route("DeleteSupportsDetails/{supportId}")]
+        public async Task<ResponseModel> DeleteSuportsDetails(int supportId)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var support = await _context.SupportMasters.FirstOrDefaultAsync(x => x.SupportID == supportId);
+                if (support != null)
+                {
+                    _context.SupportMasters.Remove(support);
+                    _context.SaveChanges();
+
+                    res.Status = true;
+                    res.Data = support;
+                    res.Message = "Supports Details Deleted Successfully";
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Status = false;
+                    res.Message = "No Supports Found";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Message = ex.Message;
+                res.Status = false;
+            }
+            return res;
+        }
+    }
+}

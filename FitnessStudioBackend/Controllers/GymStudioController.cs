@@ -62,6 +62,7 @@ namespace FitnessStudioBackend.Controllers
                     {
                         var newgym = new GymStudioMaster()
                         {
+                            
                             GymName = InputModel.GymName,
                             GymContactNo = InputModel.GymContactNo,
                             GymEmail = InputModel.GymEmail,

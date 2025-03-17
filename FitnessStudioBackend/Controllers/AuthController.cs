@@ -562,5 +562,52 @@ namespace FitnessStudioBackend.Controllers
             return res;
         }
 
+        [HttpPost]
+        [Route("UpdateGymDetails")]
+        public async Task<ResponseModel> UpdateGymDetails(UpdateGymStudioInputModel InputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                if (InputModel != null)
+                {
+                    var gym = await _context.GymStudioMasters.FirstOrDefaultAsync(x => x.GymID == InputModel.GymID);
+                    if (gym != null)
+                    {
+                        gym.GymName = InputModel.GymName;
+                        gym.GymContactNo = InputModel.GymContactNo;
+                        gym.GymEmail = InputModel.GymEmail;
+                        gym.GymLogo = InputModel.GymLogo;
+                        gym.GymAddress = InputModel.GymAddress;
+                        gym.IsActive = InputModel.IsActive;
+
+                        _context.GymStudioMasters.Update(gym);
+                        _context.SaveChanges();
+
+                        res.Status = true;
+                        res.Data = gym;
+                        res.Message = "Gym Updated Successfully";
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Message = "No Gym Found";
+                        res.Status = false;
+                    }
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "Invalid Input";
+                    res.Status = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Message = ex.Message;
+                res.Status = false;
+            }
+            return res;
+        }
     }
 }
