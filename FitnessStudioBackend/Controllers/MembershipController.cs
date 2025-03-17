@@ -106,9 +106,11 @@ namespace FitnessStudioBackend.Controllers
             {
                 if (InputModel != null)
                 {
-                    var membership = await _context.GymMemberShipMasters.FirstOrDefaultAsync(x => x.GymID == InputModel.GymID);
+                    var membership = await _context.GymMemberShipMasters.FirstOrDefaultAsync(x => x.GymMembershipID == InputModel.GymMembershipID);
+
                     if (membership != null)
                     {
+                        membership.GymID = InputModel.GymID;    
                         membership.MembershipTitle = InputModel.MembershipTitle;
                         membership.MembershipDescription = InputModel.MembershipDescription;
                         membership.Price = InputModel.Price;
@@ -143,33 +145,34 @@ namespace FitnessStudioBackend.Controllers
         }
 
         [HttpGet]
-        [Route("DeleteGymDetails/{gymId}")]
-        public async Task<ResponseModel> DeleteGymFromGymId(int gymId)
+        [Route("DeleteGymDetails/{membershipId}")]
+        public async Task<ResponseModel> DeleteGymFromGymMembershipId(int membershipId)
         {
             var res = new ResponseModel();
             try
             {
-                var gym = await _context.GymStudioMasters.FirstOrDefaultAsync(x => x.GymID == gymId);
-                if (gym != null)
+                var membership = await _context.GymMemberShipMasters.FirstOrDefaultAsync(x => x.GymMembershipID  == membershipId);
+                if (membership != null)
                 {
-                    _context.GymStudioMasters.Remove(gym);
+                    _context.GymMemberShipMasters.Remove(membership);
                     await _context.SaveChangesAsync();
 
                     res.Status = true;
-                    res.Data = gym;
-                    res.Message = "Gym Deleted Successfully";
+                    res.Data = membership;
+                    res.Message = "Gym Membership Deleted Successfully";
                 }
                 else
                 {
                     res.Data = new object();
                     res.Status = false;
-                    res.Message = "No Gym Found";
+                    res.Message = "No Gym Membership ID Found";
                 }
             }
             catch (Exception ex)
             {
                 res.Message = ex.Message;
                 res.Status = false;
+                res.Data = new object();
             }
             return res;
         }
