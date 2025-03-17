@@ -1,0 +1,179 @@
+﻿using DataModels;
+using DataModels.DBModels;
+using DataModels.IOModels;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace FitnessStudioBackend.Controllers
+{
+    [Authorize]
+    [ApiController]
+    [Route("[controller]")]
+
+    public class StaffController : ControllerBase
+    {
+        public readonly FitnessStudioDBContext _context;
+
+        public StaffController(FitnessStudioDBContext context)
+        {
+            this._context = context;
+        }
+
+        [HttpGet]
+        [Route("GetAllStaffDetails")]
+        public async Task<ResponseModel> GetAllStaffDetails()
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var staff = await _context.StaffMasters.ToListAsync();
+                if (staff != null)
+                {
+                    res.Status = true;
+                    res.Message = "Staff Details Fetched Successfully";
+                    res.Data = staff;
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "Staff Deatils Not Found!";
+                    res.Status = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Status = false;
+                res.Message = ex.Message;
+            }
+            return res;
+        }
+
+        [HttpPost]
+        [Route("AddStaffDetails")]
+        public async Task<ResponseModel> AddStaffDetails(AddStaffInputModel inputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                if(inputModel != null)
+                {
+                    var user = await _context.UserMasters.AnyAsync(x => x.UserID == inputModel.UserID);
+                    var gym = await _context.GymStudioMasters.AnyAsync(x => x.GymID == inputModel.GymID);
+                    if(user && gym)
+                    {
+                        var newStaff = new StaffMaster()
+                        {
+                            UserID = inputModel.UserID,
+                            GymID = inputModel.GymID,
+                            StaffType = inputModel.StaffType
+                        };
+
+                        await _context.StaffMasters.AddAsync(newStaff);
+                        await _context.SaveChangesAsync();
+
+                        res.Status = true;
+                        res.Data = newStaff;
+                        res.Message = "New Staff Details Added Successfully.";
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Status = false;
+                        res.Message = "Invalid UserId or GymId";
+                    }
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Status = false;
+                    res.Message = "Invalid Input!";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Message = ex.Message;
+                res.Status = false;
+            }
+            return res;
+        }
+
+        [HttpPost]
+        [Route("UpdateStaffDetails")]
+        public async Task<ResponseModel> UpdateStaffDetails(UpdateStaffInputModel inputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                if (inputModel != null)
+                {
+                    var staff = await _context.StaffMasters.FirstOrDefaultAsync(x => x.StaffID == inputModel.StaffID);
+                    if (staff != null)
+                    {
+                        staff.UserID = inputModel.UserID;
+                        staff.GymID = inputModel.GymID;
+                        staff.StaffType = inputModel.StaffType;
+
+                        _context.StaffMasters.Update(staff);
+                        _context.SaveChanges();
+
+                        res.Status = true;
+                        res.Data = staff;
+                        res.Message = "Staff Details Updated Successfully.";
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Message = "No Supports Found";
+                        res.Status = false;
+                    }
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "Invalid Input";
+                    res.Status = false;
+                }
+            }
+            catch (Exception ex) 
+            {
+                res.Message = ex.Message;
+                res.Status = false;
+            }
+            return res;
+        }
+
+        [HttpGet]
+        [Route("DeleteStaffDetails/{staffId}")]
+        public async Task<ResponseModel> DeleteSuportsDetails(int staffId)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var staff = await _context.StaffMasters.FirstOrDefaultAsync(x => x.StaffID == staffId);
+                if (staff != null)
+                {
+                    _context.StaffMasters.Remove(staff);
+                    _context.SaveChanges();
+
+                    res.Status = true;
+                    res.Data = staff;
+                    res.Message = "Staff Details Deleted Successfully";
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Status = false;
+                    res.Message = "No Staff Found";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Message = ex.Message;
+                res.Status = false;
+            }
+            return res;
+        }
+    }
+}

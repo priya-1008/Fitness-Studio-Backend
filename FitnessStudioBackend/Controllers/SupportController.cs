@@ -72,6 +72,7 @@ namespace FitnessStudioBackend.Controllers
                             SupportStatus = inputModel.SupportStatus,
                             SupportAttachmentType = inputModel.SupportAttachmentType
                         };
+
                         await _context.SupportMasters.AddAsync(newSupport);
                         await _context.SaveChangesAsync();
 
