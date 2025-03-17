@@ -1,0 +1,177 @@
+﻿using DataModels;
+using DataModels.DBModels;
+using DataModels.IOModels;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace FitnessStudioBackend.Controllers
+{
+    [Authorize]
+    [Route("[controller]")]
+    [ApiController]
+    public class MembershipController : ControllerBase
+    {
+        private readonly FitnessStudioDBContext _context;
+
+        public MembershipController(FitnessStudioDBContext context)
+        {
+            this._context = context;
+        }
+
+        [HttpGet]
+        [Route("GetAllMembershipDetails")]
+        public async Task<ResponseModel> GetAllMembershipDetails()
+        {
+            var response = new ResponseModel();
+            try
+            {
+                var membership = await _context.GymMemberShipMasters.ToListAsync();
+                if (membership.Count() != 0)
+                {
+                    response.Status = true;
+                    response.Message = "Membership Details Fetched Successfully";
+                    response.Data = membership;
+                }
+                else
+                {
+                    response.Status = false;
+                    response.Data = new object();
+                    response.Message = "No Gyms Data Found";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = false;
+                response.Message = "An Error Occur While Processing Request";
+            }
+            return response;
+        }
+
+        [HttpPost("AddMembershipDetails")]
+        public async Task<ResponseModel> AddMembershipDetails(AddMembershipInputModel InputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                if (InputModel != null)
+                {
+                    var gym = _context.GymMemberShipMasters.AnyAsync(x => x.GymID == InputModel.GymID);
+                    if (gym != null)
+                    {
+
+                        var newmembership = new GymMemberShipMaster()
+                        {
+                            GymID = InputModel.GymID,
+                            MembershipTitle = InputModel.MembershipTitle,
+                            MembershipDescription = InputModel.MembershipDescription,
+                            Duration = InputModel.Duration,
+                            Price = InputModel.Price
+                        };
+                        await _context.GymMemberShipMasters.AddAsync(newmembership);
+                        await _context.SaveChangesAsync();
+
+                        res.Status = true;
+                        res.Data = newmembership;
+                        res.Message = "New Membership Added Successfully";
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Message = "Invalid GymID";
+                        res.Status = false;
+                    }
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "Invalid Input";
+                    res.Status = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Message = ex.Message;
+                res.Status = false;
+            }
+            return res;
+        }
+
+        [HttpPost("UpdateMembershipDetails")]
+        public async Task<ResponseModel> UpdateMembershipDetails(UpdateMembershipInputModel InputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                if (InputModel != null)
+                {
+                    var membership = await _context.GymMemberShipMasters.FirstOrDefaultAsync(x => x.GymID == InputModel.GymID);
+                    if (membership != null)
+                    {
+                        membership.MembershipTitle = InputModel.MembershipTitle;
+                        membership.MembershipDescription = InputModel.MembershipDescription;
+                        membership.Price = InputModel.Price;
+
+                        _context.GymMemberShipMasters.Update(membership);
+                        _context.SaveChanges();
+
+                        res.Status = true;
+                        res.Data = membership;
+                        res.Message = "Membership Updated Successfully";
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Message = "No Gym Found";
+                        res.Status = false;
+                    }
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "Invalid Input";
+                    res.Status = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Message = ex.Message;
+                res.Status = false;
+            }
+            return res;
+        }
+
+        [HttpGet]
+        [Route("DeleteGymDetails/{gymId}")]
+        public async Task<ResponseModel> DeleteGymFromGymId(int gymId)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var gym = await _context.GymStudioMasters.FirstOrDefaultAsync(x => x.GymID == gymId);
+                if (gym != null)
+                {
+                    _context.GymStudioMasters.Remove(gym);
+                    await _context.SaveChangesAsync();
+
+                    res.Status = true;
+                    res.Data = gym;
+                    res.Message = "Gym Deleted Successfully";
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Status = false;
+                    res.Message = "No Gym Found";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Message = ex.Message;
+                res.Status = false;
+            }
+            return res;
+        }
+    }
+}
