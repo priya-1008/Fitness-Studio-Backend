@@ -125,7 +125,7 @@ namespace FitnessStudioBackend.Controllers
                     else
                     {
                         res.Data = new object();
-                        res.Message = "No Supports Found";
+                        res.Message = "No Staff Details Found";
                         res.Status = false;
                     }
                 }

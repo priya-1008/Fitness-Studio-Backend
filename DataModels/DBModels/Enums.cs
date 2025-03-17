@@ -26,7 +26,7 @@
     }
     public enum ModuleLists
     {
-        Dashboard, Membership, Member, Staff, Attendance,
+        Dashboard, Membership, Member, Staff, Attendance
     }
     public enum ModuleAccesssView
     {
