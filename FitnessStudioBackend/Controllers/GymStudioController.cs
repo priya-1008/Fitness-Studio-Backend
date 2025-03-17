@@ -110,6 +110,7 @@ namespace FitnessStudioBackend.Controllers
                     var gym = await _context.GymStudioMasters.FirstOrDefaultAsync(x => x.GymID == InputModel.GymID);
                     if (gym != null)
                     {
+                        gym.UserID = InputModel.UserID;
                         gym.GymName = InputModel.GymName;
                         gym.GymContactNo = InputModel.GymContactNo;
                         gym.GymEmail = InputModel.GymEmail;

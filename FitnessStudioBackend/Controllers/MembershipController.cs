@@ -57,8 +57,8 @@ namespace FitnessStudioBackend.Controllers
             {
                 if (InputModel != null)
                 {
-                    var gym = _context.GymMemberShipMasters.AnyAsync(x => x.GymID == InputModel.GymID);
-                    if (gym != null)
+                    var gym = await _context.GymStudioMasters.AnyAsync(x => x.GymID == InputModel.GymID);
+                    if (gym)
                     {
 
                         var newmembership = new GymMemberShipMaster()
@@ -106,26 +106,35 @@ namespace FitnessStudioBackend.Controllers
             {
                 if (InputModel != null)
                 {
-                    var membership = await _context.GymMemberShipMasters.FirstOrDefaultAsync(x => x.GymMembershipID == InputModel.GymMembershipID);
-
-                    if (membership != null)
+                    var gym = await _context.GymStudioMasters.AnyAsync(x => x.GymID == InputModel.GymID);
+                    if (gym)
                     {
-                        membership.GymID = InputModel.GymID;    
-                        membership.MembershipTitle = InputModel.MembershipTitle;
-                        membership.MembershipDescription = InputModel.MembershipDescription;
-                        membership.Price = InputModel.Price;
+                        var membership = await _context.GymMemberShipMasters.FirstOrDefaultAsync(x => x.GymMembershipID == InputModel.GymMembershipID);
+                        if (membership != null)
+                        {
+                            membership.GymID = InputModel.GymID;
+                            membership.MembershipTitle = InputModel.MembershipTitle;
+                            membership.MembershipDescription = InputModel.MembershipDescription;
+                            membership.Price = InputModel.Price;
 
-                        _context.GymMemberShipMasters.Update(membership);
-                        _context.SaveChanges();
+                            _context.GymMemberShipMasters.Update(membership);
+                            _context.SaveChanges();
 
-                        res.Status = true;
-                        res.Data = membership;
-                        res.Message = "Membership Updated Successfully";
+                            res.Status = true;
+                            res.Data = membership;
+                            res.Message = "Membership Updated Successfully";
+                        }
+                        else
+                        {
+                            res.Data = new object();
+                            res.Message = "No Membership Found";
+                            res.Status = false;
+                        }
                     }
                     else
                     {
                         res.Data = new object();
-                        res.Message = "No Gym Found";
+                        res.Message = "Invalid Gym ID";
                         res.Status = false;
                     }
                 }
@@ -145,8 +154,8 @@ namespace FitnessStudioBackend.Controllers
         }
 
         [HttpGet]
-        [Route("DeleteGymDetails/{membershipId}")]
-        public async Task<ResponseModel> DeleteGymFromGymMembershipId(int membershipId)
+        [Route("DeleteMembershipDetails/{membershipId}")]
+        public async Task<ResponseModel> DeleteGymMembershipFrom(int membershipId)
         {
             var res = new ResponseModel();
             try

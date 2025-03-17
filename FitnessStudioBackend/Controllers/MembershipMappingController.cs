@@ -1,0 +1,199 @@
+﻿using DataModels;
+using DataModels.DBModels;
+using DataModels.IOModels;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace FitnessStudioBackend.Controllers
+{
+    [Authorize]
+    [Route("[controller]")]
+    [ApiController]
+    public class MembershipMappingController : ControllerBase
+    {
+        private readonly FitnessStudioDBContext _context;
+
+        public MembershipMappingController(FitnessStudioDBContext context) 
+        {
+            this._context = context;
+        }
+
+        [HttpGet]
+        [Route("GetAllMembershipMappingDetails")]
+        public async Task<ResponseModel> GetAllMembershipMappingDetails()
+        {
+            var response = new ResponseModel();
+            try
+            {
+                var membership = await _context.GymMembershipMappingMasters.ToListAsync();
+                if (membership.Count() != 0)
+                {
+                    response.Status = true;
+                    response.Message = "Membership Details Fetched Successfully";
+                    response.Data = membership;
+                }
+                else
+                {
+                    response.Status = false;
+                    response.Data = new object();
+                    response.Message = "No Gyms Data Found";
+                }
+            }
+            catch (Exception ex)
+            {
+                response.Status = false;
+                response.Message = "An Error Occur While Processing Request";
+            }
+            return response;
+        }
+
+        [HttpPost("AddMembershipMappingDetails")]
+        public async Task<ResponseModel> AddMembershipMappingDetails(AddMembershipMappingIOModel InputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                if (InputModel != null)
+                {
+                    var gym = await _context.GymStudioMasters.AnyAsync(x => x.GymID == InputModel.GymID );
+                    var user = await _context.UserMasters.AnyAsync(x => x.UserID == InputModel.UserID );
+                    var membership = await _context.GymMemberShipMasters.AnyAsync(x => x.GymMembershipID == InputModel.GymMembershipID );
+
+                    if (gym && user && membership)
+                    {
+
+                        var newMembership = new GymMembershipMappingMaster()
+                        {
+                            GymID = InputModel.GymID,
+                            UserID = InputModel.UserID,
+                            GymMembershipID = InputModel.GymMembershipID,
+                            PricePaid = InputModel.PricePaid,
+                            MembershipStartDate = InputModel.MembershipStartDate,
+                            MembershipEndDate = InputModel.MembershipEndDate,
+                            PricePaidDate = InputModel.PricePaidDate
+                        };
+                        await _context.GymMembershipMappingMasters.AddAsync(newMembership);
+                        await _context.SaveChangesAsync();
+
+                        res.Status = true;
+                        res.Data = newMembership;
+                        res.Message = "New Membership Mapping Added Successfully";
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Message = "Invalid GymID Or UserID Or MembershipID";
+                        res.Status = false;
+                    }
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "Invalid Input";
+                    res.Status = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Message = ex.Message;
+                res.Status = false;
+            }
+            return res;
+        }
+
+        [HttpPost("UpdateMembershipMappingDetails")]
+        public async Task<ResponseModel> UpdateMembershipMappingDetails(UpdateMembershipMappingIOModel InputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                if (InputModel != null)
+                {
+                    var gym = await _context.GymStudioMasters.AnyAsync(x => x.GymID == InputModel.GymID);
+                    var user = await _context.UserMasters.AnyAsync(x => x.UserID == InputModel.UserID);
+                    var membership = await _context.GymMemberShipMasters.AnyAsync(x => x.GymMembershipID == InputModel.GymMembershipID);
+                    if (gym && user & membership)
+                    {
+                        var membershipMap = await _context.GymMembershipMappingMasters.FirstOrDefaultAsync(x => x.GymMembershipMappingID == InputModel.GymMembershipMappingID);
+                        if (membershipMap != null)
+                        {
+                            membershipMap.GymID = InputModel.GymID;
+                            membershipMap.UserID = InputModel.UserID;
+                            membershipMap.GymMembershipID = InputModel.GymMembershipID;
+                            membershipMap.MembershipStartDate = InputModel.MembershipStartDate;
+                            membershipMap.MembershipEndDate = InputModel.MembershipEndDate;
+                            membershipMap.PricePaidDate = InputModel.PricePaidDate;
+                            membershipMap.PricePaid = InputModel.PricePaid;
+
+                            _context.GymMembershipMappingMasters.Update(membershipMap);
+                            _context.SaveChanges();
+
+                            res.Status = true;
+                            res.Data = membershipMap;
+                            res.Message = "Membership Mapping Updated Successfully";
+                        }
+                        else
+                        {
+                            res.Data = new object();
+                            res.Message = "No Data Found";
+                            res.Status = false;
+                        }
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Message = "Invalid GymID Or MembershipID Or UserID";
+                        res.Status = false;
+                    }
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "Invalid Input";
+                    res.Status = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Message = ex.Message;
+                res.Status = false;
+            }
+            return res;
+        }
+
+        [HttpGet]
+        [Route("DeleteMembershipMappingDetails/{membershipMapId}")]
+        public async Task<ResponseModel> DeleteGymMembershipMappingFrom(int membershipMapId)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var membership = await _context.GymMembershipMappingMasters.FirstOrDefaultAsync(x => x.GymMembershipMappingID == membershipMapId);
+                if (membership != null)
+                {
+                    _context.GymMembershipMappingMasters.Remove(membership);
+                    await _context.SaveChangesAsync();
+
+                    res.Status = true;
+                    res.Data = membership;
+                    res.Message = "Gym Membership Mapping Deleted Successfully";
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Status = false;
+                    res.Message = "No Gym Membership Mapping ID Found";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Message = ex.Message;
+                res.Status = false;
+                res.Data = new object();
+            }
+            return res;
+        }
+    }
+}
