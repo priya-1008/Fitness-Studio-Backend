@@ -25,5 +25,7 @@ namespace DataModels
         public DbSet<SupportMaster> SupportMasters { get; set; }
         public DbSet<SupportTypeMaster> SupportTypeMasters { get; set; }
         public DbSet<UserMaster> UserMasters { get; set; }
+        public DbSet<EquipmentDetailsMaster> equipmentDetailsMasters { get; set; }
+        public DbSet<Maintenance> maintenances { get; set; }
     }
 }

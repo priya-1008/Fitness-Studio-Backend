@@ -61,6 +61,37 @@ namespace FitnessStudioBackend.Migrations
                     b.ToTable("AuthOTPMasters");
                 });
 
+            modelBuilder.Entity("DataModels.DBModels.EquipmentDetailsMaster", b =>
+                {
+                    b.Property<int>("EquipmentID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("EquipmentID"));
+
+                    b.Property<string>("EquipmentName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<double>("EquipmentPrice")
+                        .HasColumnType("float");
+
+                    b.Property<string>("Image")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("PurchaseDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TotalWarrenty")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("EquipmentID");
+
+                    b.ToTable("equipmentDetailsMasters");
+                });
+
             modelBuilder.Entity("DataModels.DBModels.GymAccessMaster", b =>
                 {
                     b.Property<int>("GymAccessID")
@@ -309,6 +340,29 @@ namespace FitnessStudioBackend.Migrations
                     b.ToTable("GymSubscriptionMasters");
                 });
 
+            modelBuilder.Entity("DataModels.DBModels.Maintenance", b =>
+                {
+                    b.Property<int>("MaintenanceID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MaintenanceID"));
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("EquipmentID")
+                        .HasColumnType("int");
+
+                    b.Property<double>("PaidPrice")
+                        .HasColumnType("float");
+
+                    b.HasKey("MaintenanceID");
+
+                    b.ToTable("maintenances");
+                });
+
             modelBuilder.Entity("DataModels.DBModels.NotificationMaster", b =>
                 {
                     b.Property<int>("NotificationID")
@@ -406,7 +460,7 @@ namespace FitnessStudioBackend.Migrations
                     b.Property<int>("CreatedBy")
                         .HasColumnType("int");
 
-                    b.Property<int>("ModuleAccesssView")
+                    b.Property<int>("ModuleAccessView")
                         .HasColumnType("int");
 
                     b.Property<int>("ModuleLists")
