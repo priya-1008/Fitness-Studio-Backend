@@ -1,0 +1,171 @@
+﻿using DataModels;
+using DataModels.DBModels;
+using DataModels.IOModels;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace FitnessStudioBackend.Controllers
+{
+    [Authorize]
+    [ApiController]
+    [Route("[controller]")]
+    public class EquipmentController : ControllerBase
+    {
+        private readonly FitnessStudioDBContext _context;
+
+        public EquipmentController(FitnessStudioDBContext context) 
+        {
+            this._context = context;
+        }
+        
+        [HttpGet]
+        [Route("GetAllEquipmentDetails")]
+        public async Task<ResponseModel> GetAllEquipmentDetails()
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var equipment = await _context.equipmentDetailsMasters.ToListAsync();
+                if (equipment.Count() != 0)
+                {
+                    res.Status = true;
+                    res.Message = "Equipment Details Fetched Successfully";
+                    res.Data = equipment;
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "Equipment Details Not Found!";
+                    res.Status = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Status = false;
+                res.Message = ex.Message;
+            }
+            return res;
+        }
+
+        [HttpPost]
+        [Route("AddEquipmentDetails")]
+        public async Task<ResponseModel> AddEquipmentDetails(AddEquipmentIOInputModel inputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                if (inputModel != null)
+                {
+                        var newEquipment = new EquipmentDetailsMaster()
+                        {
+                            EquipmentName = inputModel.EquipmentName,
+                            EquipmentPrice = inputModel.EquipmentPrice,
+                            Image = inputModel.Image,
+                            PurchaseDate = inputModel.PurchaseDate,
+                            TotalWarrenty = inputModel.TotalWarrenty
+                        };
+
+                    await _context.equipmentDetailsMasters.AddAsync(newEquipment);
+                        await _context.SaveChangesAsync();
+
+                        res.Status = true;
+                        res.Data = newEquipment;
+                        res.Message = "New Equipment Added Successfully.";
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Status = false;
+                    res.Message = "Invalid Input!";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Message = ex.Message;
+                res.Status = false;
+            }
+            return res;
+        }
+
+        [HttpPost]
+        [Route("UpdateEquipmentDetails")]
+        public async Task<ResponseModel> UpdateEquipmentDetails(UpdateEquipmentIOInputModel inputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                if (inputModel != null)
+                {
+                    var equipment = await _context.equipmentDetailsMasters.FirstOrDefaultAsync(x => x.EquipmentID == inputModel.EquipmentID);
+                    if (equipment != null)
+                    {
+                        equipment.EquipmentName = inputModel.EquipmentName;
+                        equipment.EquipmentPrice = inputModel.EquipmentPrice;
+                        equipment.PurchaseDate  = inputModel.PurchaseDate;
+                        equipment.TotalWarrenty = inputModel.TotalWarrenty;
+                        equipment.Image = inputModel.Image;
+                       
+                        _context.equipmentDetailsMasters.Update(equipment);
+                        _context.SaveChanges();
+
+                        res.Status = true;
+                        res.Data = equipment;
+                        res.Message = "Equipment Details Updated Successfully.";
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Message = "No Equipment Details Found";
+                        res.Status = false;
+                    }
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "Invalid Input";
+                    res.Status = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Message = ex.Message;
+                res.Status = false;
+            }
+            return res;
+        }
+
+        [HttpGet]
+        [Route("DeleteEquipmentDetails/{EquipmentId}")]
+        public async Task<ResponseModel> DeleteEquipmentDetails(int EquipmentId)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var equipment = await _context.equipmentDetailsMasters.FirstOrDefaultAsync(x => x.EquipmentID == EquipmentId);
+                if (equipment != null)
+                {
+                    _context.equipmentDetailsMasters.Remove(equipment);
+                    _context.SaveChanges();
+
+                    res.Status = true;
+                    res.Data = equipment;
+                    res.Message = "Equipment Details Deleted Successfully";
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Status = false;
+                    res.Message = "No Equipment Found";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Message = ex.Message;
+                res.Status = false;
+            }
+            return res;
+        }
+    }
+}

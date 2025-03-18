@@ -29,7 +29,7 @@ namespace FitnessStudioBackend.Controllers
             try
             {
                 var staff = await _context.StaffMasters.ToListAsync();
-                if (staff != null)
+                if (staff.Count() != 0)
                 {
                     res.Status = true;
                     res.Message = "Staff Details Fetched Successfully";
@@ -38,7 +38,7 @@ namespace FitnessStudioBackend.Controllers
                 else
                 {
                     res.Data = new object();
-                    res.Message = "Staff Deatils Not Found!";
+                    res.Message = "Staff Details Not Found!";
                     res.Status = false;
                 }
             }
@@ -146,7 +146,7 @@ namespace FitnessStudioBackend.Controllers
 
         [HttpGet]
         [Route("DeleteStaffDetails/{staffId}")]
-        public async Task<ResponseModel> DeleteSuportsDetails(int staffId)
+        public async Task<ResponseModel> DeleteStaffDetails(int staffId)
         {
             var res = new ResponseModel();
             try
