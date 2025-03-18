@@ -11,13 +11,13 @@ namespace DataModels.IOModels
     {
         public int UserID { get; set; }
         public ModuleLists ModuleLists { get; set; }
-        public ModuleAccesssView ModuleAccesssView { get; set; }
+        public ModuleAccessView ModuleAccessView { get; set; }
     }
     public class UpdateStaffRoleAccessInputModel
     {
         public int StaffRoleID { get; set; }
         public int UserID { get; set; }
         public ModuleLists ModuleLists { get; set; }
-        public ModuleAccesssView ModuleAccesssView { get; set; }
+        public ModuleAccessView ModuleAccessView { get; set; }
     }
 }

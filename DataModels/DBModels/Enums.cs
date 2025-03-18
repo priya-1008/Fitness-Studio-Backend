@@ -28,12 +28,12 @@
     {
         Dashboard, Membership, Member, Staff, Attendance
     }
-    public enum ModuleAccesssView
+    public enum ModuleAccessView
     {
         View, ViewAndAdd, ViewAddUpdate, ViewAddUpdateDelete
     }
-    public enum TranscationType
+    public enum TransactionType
     {
-        Cheaque, UPI, Cash
+        Cheque, UPI, Cash
     }
 }

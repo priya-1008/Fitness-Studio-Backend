@@ -14,6 +14,6 @@ namespace DataModels.DBModels
         public int StaffRoleID { get; set; }
         public int UserID { get; set; }
         public ModuleLists ModuleLists { get; set; }
-        public ModuleAccesssView ModuleAccesssView { get; set; }
+        public ModuleAccessView ModuleAccessView { get; set; }
     }
 }

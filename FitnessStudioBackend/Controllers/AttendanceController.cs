@@ -58,10 +58,10 @@ namespace FitnessStudioBackend.Controllers
             var response = new ResponseModel();
             try
             {
-                var attend = await _context.GymAttendanceMasters.AnyAsync(x => x.AttendanceDate == SelectedDate);
+                var attend = await _context.GymAttendanceMasters.AnyAsync(x => x.AttendanceDate.Date == SelectedDate.Date);
                 if (attend)
                 {
-                    var data = await _context.GymAttendanceMasters.Where(x => x.AttendanceDate == SelectedDate).ToListAsync();
+                    var data = await _context.GymAttendanceMasters.Where(x => x.AttendanceDate.Date == SelectedDate.Date).ToListAsync();
                     await _context.SaveChangesAsync();
 
                     response.Status = true;

@@ -65,7 +65,7 @@ namespace FitnessStudioBackend.Controllers
                         {
                             UserID = inputModel.UserID,
                             ModuleLists = inputModel.ModuleLists,
-                            ModuleAccesssView = inputModel.ModuleAccesssView
+                            ModuleAccessView = inputModel.ModuleAccessView
                         };
 
                         await _context.StaffRoleAccessMasters.AddAsync(newStaffRole);
@@ -111,7 +111,7 @@ namespace FitnessStudioBackend.Controllers
                     {
                         staffRole.UserID = inputModel.UserID;
                         staffRole.ModuleLists = inputModel.ModuleLists;
-                        staffRole.ModuleAccesssView = inputModel.ModuleAccesssView;
+                        staffRole.ModuleAccessView = inputModel.ModuleAccessView;
 
                         _context.StaffRoleAccessMasters.Update(staffRole);
                         _context.SaveChanges();
