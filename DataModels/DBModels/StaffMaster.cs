@@ -13,6 +13,6 @@ namespace DataModels.DBModels
         public int StaffID { get; set; }
         public int UserID { get; set; }
         public int GymID { get; set; }
-        public string StaffType { get; set; } = string.Empty;
+        public StaffType StaffType { get; set; }
     }
 }

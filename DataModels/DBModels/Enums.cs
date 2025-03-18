@@ -36,4 +36,8 @@
     {
         Cheque, UPI, Cash
     }
+    public enum StaffType
+    {
+        Trainer, Receptionist, Cleaner
+    }
 }

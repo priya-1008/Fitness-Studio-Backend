@@ -1,4 +1,5 @@
-﻿using System;
+﻿using DataModels.DBModels;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -10,7 +11,7 @@ namespace DataModels.IOModels
     {
         public int UserID { get; set; }
         public int GymID { get; set; }
-        public string StaffType { get; set; } = string.Empty;
+        public StaffType StaffType { get; set; }
 
     }
 
@@ -19,7 +20,7 @@ namespace DataModels.IOModels
         public int StaffID { get; set; }
         public int UserID { get; set; }
         public int GymID { get; set; }
-        public string StaffType { get; set; } = string.Empty;
+        public StaffType StaffType { get; set; }
 
     }
 }
