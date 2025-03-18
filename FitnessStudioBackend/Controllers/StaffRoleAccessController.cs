@@ -28,7 +28,7 @@ namespace FitnessStudioBackend.Controllers
             try
             {
                 var staffRole = await _context.StaffRoleAccessMasters.ToListAsync();
-                if (staffRole != null)
+                if (staffRole.Count() != 0)
                 {
                     res.Status = true;
                     res.Message = "StaffRoleAccess Details Fetched Successfully";

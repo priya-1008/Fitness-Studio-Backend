@@ -29,7 +29,7 @@ namespace FitnessStudioBackend.Controllers
             try
             {
                 var notification = await _context.NotificationMasters.ToListAsync();
-                if (notification != null)
+                if (notification.Count() != 0)
                 {
                     res.Status = true;
                     res.Message = "Notification Details Fetched Successfully";

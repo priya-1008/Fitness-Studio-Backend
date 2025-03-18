@@ -1,0 +1,177 @@
+﻿using DataModels;
+using DataModels.DBModels;
+using DataModels.IOModels;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+
+namespace FitnessStudioBackend.Controllers
+{
+    [Authorize]
+    [ApiController]
+    [Route("[controller]")]
+    public class MaintenanceDetailsController : ControllerBase
+    {
+        private readonly FitnessStudioDBContext _context;
+
+        public MaintenanceDetailsController(FitnessStudioDBContext context)
+        {
+            this._context = context;
+        }
+
+        [HttpGet]
+        [Route("GetAllMaintenanceDetails")]
+        public async Task<ResponseModel> GetAllMaintenanceDetails()
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var maintain = await _context.maintenances.ToListAsync();
+                if (maintain.Count != 0)
+                {
+                    res.Status = true;
+                    res.Message = "Maintenance Details Fetched Successfully";
+                    res.Data = maintain;
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "Maintenance Deatils Not Found!";
+                    res.Status = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Status = false;
+                res.Message = ex.Message;
+            }
+            return res;
+        }
+
+        [HttpPost]
+        [Route("AddMaintenanceDetails")]
+        public async Task<ResponseModel> AddMaintenanceDetails(AddMaintenanceDetailsInputModel inputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                if (inputModel != null)
+                {
+                    var equipment = await _context.equipmentDetailsMasters.AnyAsync(x => x.EquipmentID == inputModel.EquipmentID);
+                    if (equipment)
+                    {
+                        var newMaintain = new Maintenance()
+                        {
+                            Description = inputModel.Description,
+                            PaidPrice = inputModel.PaidPrice,
+                            EquipmentID = inputModel.EquipmentID
+                        };
+
+                        await _context.maintenances.AddAsync(newMaintain);
+                        await _context.SaveChangesAsync();
+
+                        res.Status = true;
+                        res.Data = newMaintain;
+                        res.Message = "New Maintenance Details Added Successfully.";
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Status = false;
+                        res.Message = "Invalid EquipmentID";
+                    }
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Status = false;
+                    res.Message = "Invalid Input!";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Message = ex.Message;
+                res.Status = false;
+            }
+            return res;
+        }
+        [HttpPost]
+        [Route("UpdateMaintenanceDetails")]
+        public async Task<ResponseModel> UpdateMaintenanceDetails(UpdateMaintenanceDetailsInputModel inputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var equipment = await _context.equipmentDetailsMasters.AnyAsync(x => x.EquipmentID == inputModel.EquipmentID);
+                if (equipment)
+                {
+                    var maintain = await _context.maintenances.FirstOrDefaultAsync(x => x.MaintenanceID == inputModel.MaintenanceID);
+                    if (maintain != null)
+                    {
+                        maintain.Description = inputModel.Description;
+                        maintain.PaidPrice = inputModel.PaidPrice;
+                        maintain.EquipmentID = inputModel.EquipmentID;
+
+                        _context.maintenances.Update(maintain);
+                        _context.SaveChanges();
+
+                        res.Data = new object();
+                        res.Message = "Maintenane Details Updated Successfully";
+                        res.Status = true;
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Message = "Invalid Subscription Selected";
+                        res.Status = false;
+                    }
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "Invalid UserID";
+                    res.Status = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Message = "An error occurred while processing your request.";
+                res.Status = false;
+            }
+            return res;
+        }
+        [HttpGet]
+        [Route("DeleteMaintenanceDetails/{maintenanceID}")]
+        public async Task<ResponseModel> DeleteMaintenanceDetails(int maintenanceID)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var maintain = await _context.maintenances.FirstOrDefaultAsync(x => x.MaintenanceID == maintenanceID);
+                if (maintain != null)
+                {
+                    // var deleteSubscription = await _context.Database.ExecuteSqlInterpolatedAsync($"EXEC DeleteSubscriptionFrom @SubscriptionID = {SubscriptionID}");
+                    _context.maintenances.Remove(maintain);
+                    await _context.SaveChangesAsync();
+
+                    res.Message = "Maintenance Details Deleted Successfully";
+                    res.Status = true;
+                    res.Data = maintain;
+                }
+                else
+                {
+                    res.Message = "Invalid Maintenance Selected";
+                    res.Status = false;
+                    res.Data = new object();
+                }
+            }
+            catch (Exception)
+            {
+                res.Message = "An error occurred while processing your request.";
+                res.Status = false;
+            }
+            return res;
+        }
+    }
+}
