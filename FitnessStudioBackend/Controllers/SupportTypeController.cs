@@ -66,7 +66,7 @@ namespace FitnessStudioBackend.Controllers
                     await _context.SaveChangesAsync();
 
                     res.Status = true;
-                    res.Data = newType;
+                    res.Data = new object();
                     res.Message = "Support Type Added Successfully";
                 }
                 else
@@ -103,7 +103,7 @@ namespace FitnessStudioBackend.Controllers
 
 
                         res.Status = true;
-                        res.Data = type;
+                        res.Data = new object();
                         res.Message = "Support Type Updated Successfully";
                     }
                     else
@@ -142,7 +142,7 @@ namespace FitnessStudioBackend.Controllers
                     _context.SaveChanges();
 
                     res.Status = true;
-                    res.Data = type;
+                    res.Data = new object(); 
                     res.Message = "Support Type Deleted Successfully";
                 }
                 else

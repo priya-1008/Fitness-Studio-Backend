@@ -77,7 +77,7 @@ namespace FitnessStudioBackend.Controllers
                         await _context.SaveChangesAsync();
 
                         res.Status = true;
-                        res.Data = newSupport;
+                        res.Data = new object();
                         res.Message = "New Support Added Successfully";
                     }
                     else
@@ -125,7 +125,7 @@ namespace FitnessStudioBackend.Controllers
                         _context.SaveChanges();
 
                         res.Status=true;
-                        res.Data = support;
+                        res.Data = new object();
                         res.Message = "Support Details Updated Successfully.";
                     }
                     else
@@ -151,7 +151,7 @@ namespace FitnessStudioBackend.Controllers
         }
         [HttpGet]
         [Route("DeleteSupportsDetails/{supportId}")]
-        public async Task<ResponseModel> DeleteSuportsDetails(int supportId)
+        public async Task<ResponseModel> DeleteSupportsDetails(int supportId)
         {
             var res = new ResponseModel();
             try
@@ -163,7 +163,7 @@ namespace FitnessStudioBackend.Controllers
                     _context.SaveChanges();
 
                     res.Status = true;
-                    res.Data = support;
+                    res.Data = new object();
                     res.Message = "Supports Details Deleted Successfully";
                 }
                 else

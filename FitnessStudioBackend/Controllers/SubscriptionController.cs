@@ -53,7 +53,7 @@ namespace FitnessStudioBackend.Controllers
                         await _context.SaveChangesAsync();
 
                         res.Status = true;
-                        res.Data = newsub;
+                        res.Data = new object();
                         res.Message = "Subscription Added Successfully";
                     }
                     else
@@ -63,7 +63,6 @@ namespace FitnessStudioBackend.Controllers
                         res.Status = false;
 
                     }
-
                 }
                
                 else
@@ -124,7 +123,7 @@ namespace FitnessStudioBackend.Controllers
                     
                     res.Message = "Subscription Deleted Successfully";
                     res.Status= true;
-                    res.Data = Subscription;
+                    res.Data = new object();
                 }
                 else
                 {

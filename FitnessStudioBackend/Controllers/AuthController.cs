@@ -169,7 +169,7 @@ namespace FitnessStudioBackend.Controllers
                 //@PhoneNo = {InputModel.PhoneNo}, 
                 //@Password = {CryptoHelper.EncyptData(InputModel.Password)}").ToListAsync();
 
-                var userdata = await _context.UserMasters.FirstOrDefaultAsync(x => x.PhoneNo == InputModel.PhoneNo);
+                var userdata = await _context.UserMasters.FirstOrDefaultAsync(x => x.PhoneNo == InputModel.PhoneNo && x.UserType == UserType.SuperAdmin);
                 if (userdata != null)
                 {
 
@@ -241,7 +241,7 @@ namespace FitnessStudioBackend.Controllers
                 //if (user.Count() != 0)
                 //{
                 //    var userdata = user.First();
-                var userdata = await _context.UserMasters.FirstOrDefaultAsync(x => x.PhoneNo == InputModel.PhoneNo);
+                var userdata = await _context.UserMasters.FirstOrDefaultAsync(x => x.PhoneNo == InputModel.PhoneNo && x.UserType == UserType.GymAdmin);
                 if (userdata != null)
                 {
                     InputModel.Password = password;

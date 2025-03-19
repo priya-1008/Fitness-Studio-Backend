@@ -8,9 +8,8 @@ using System.Threading.Tasks;
 
 namespace DataModels
 {
-    public class FitnessStudioDBContext : DbContext
+    public class FitnessStudioDBContext(DbContextOptions<FitnessStudioDBContext> options) : DbContext(options)
     {
-        public FitnessStudioDBContext(DbContextOptions<FitnessStudioDBContext> options) : base(options) { }
         public DbSet<AuthOTPMaster> AuthOTPMasters { get; set; }
         public DbSet<GymAccessMaster> GymAccessMasters { get; set; }
         public DbSet<GymAttendanceMaster> GymAttendanceMasters { get; set; }

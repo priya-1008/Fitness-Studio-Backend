@@ -19,7 +19,8 @@ namespace FitnessStudioBackend.Controllers
         {
             this._context = context;
         }
-
+        
+        
         [HttpGet]
         [Route("GetAllGymDetails")]
         public async Task<ResponseModel> GetAllGymDetails()
@@ -74,7 +75,7 @@ namespace FitnessStudioBackend.Controllers
                         await _context.SaveChangesAsync();
 
                         res.Status = true;
-                        res.Data = newgym;
+                        res.Data = new object();
                         res.Message = "New Gym Added Successfully";
                     }
                     else
