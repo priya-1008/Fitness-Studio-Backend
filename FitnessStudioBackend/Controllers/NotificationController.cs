@@ -77,7 +77,7 @@ namespace FitnessStudioBackend.Controllers
                         await _context.SaveChangesAsync();
 
                         res.Status = true;
-                        res.Data = newNotification;
+                        res.Data = new object();
                         res.Message = "New Notification Details Added Successfully.";
                     }
                     else

@@ -60,7 +60,6 @@ namespace FitnessStudioBackend.Controllers
                     var gym = await _context.GymStudioMasters.AnyAsync(x => x.GymID == InputModel.GymID);
                     if (gym)
                     {
-
                         var newmembership = new GymMemberShipMaster()
                         {
                             GymID = InputModel.GymID,
@@ -73,7 +72,7 @@ namespace FitnessStudioBackend.Controllers
                         await _context.SaveChangesAsync();
 
                         res.Status = true;
-                        res.Data = newmembership;
+                        res.Data = new object();
                         res.Message = "New Membership Added Successfully";
                     }
                     else
@@ -121,7 +120,7 @@ namespace FitnessStudioBackend.Controllers
                             _context.SaveChanges();
 
                             res.Status = true;
-                            res.Data = membership;
+                            res.Data = new object();
                             res.Message = "Membership Updated Successfully";
                         }
                         else
@@ -167,7 +166,7 @@ namespace FitnessStudioBackend.Controllers
                     await _context.SaveChangesAsync();
 
                     res.Status = true;
-                    res.Data = membership;
+                    res.Data = new object();
                     res.Message = "Gym Membership Deleted Successfully";
                 }
                 else

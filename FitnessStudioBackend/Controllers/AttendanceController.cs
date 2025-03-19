@@ -107,7 +107,7 @@ namespace FitnessStudioBackend.Controllers
                         await _context.SaveChangesAsync();
 
                         res.Status = true;
-                        res.Data = newAttendance;
+                        res.Data = new object();
                         res.Message = "Attendance Added Successfully";
                     }
                     else
