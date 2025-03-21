@@ -1,10 +1,12 @@
 ﻿using DataModels;
 using DataModels.DBModels;
 using DataModels.IOModels;
+using FitnessStudioBackend.CodeHelpers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System;
 
 namespace FitnessStudioBackend.Controllers
 {
@@ -19,8 +21,77 @@ namespace FitnessStudioBackend.Controllers
         {
             this._context = context;
         }
-        
-        
+
+        [HttpPost("AddNewMember")]
+        public async Task<ResponseModel> AddNewMember(AddGymMemberInputModel InputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                if (InputModel != null)
+                {
+                    var user = await _context.UserMasters.AnyAsync(x => x.UserID == InputModel.UserID);
+                    if (user)
+                    {
+                        var phoneno = await _context.UserMasters.AnyAsync(x => x.PhoneNo.ToLower().Trim() == InputModel.PhoneNo.ToLower().Trim());
+                        if (phoneno)
+                        {
+                            res.Status = false;
+                            res.Message = "Already This Number Exists";
+                            res.Data = new object();
+                            return res;
+                        }
+                        var newMember = new UserMaster()
+                        {
+                            FirstName = InputModel.FirstName,
+                            LastName = InputModel.LastName,
+                            Password = CryptoHelper.EncyptData(InputModel.Password),
+                            PhoneNo = InputModel.PhoneNo,
+                            UserType = UserType.Member,
+                            CreatedBy = InputModel.UserID,
+                            CreatedAt = DateTime.Now
+
+                        };
+
+                        await _context.UserMasters.AddAsync(newMember);
+                        await _context.SaveChangesAsync();
+
+                        res.Status = true;
+                        res.Data = new object();
+                        res.Message = "New Member Added Successfully";
+
+                        if(newMember.UserID  != 0)
+                        {
+                            var memberMap = new GymMembershipMappingMaster()
+                            {
+                                UserID = newMember.UserID,
+                                MembershipStartDate = InputModel.MembershipStartDate,
+                                MembershipEndDate = InputModel.MembershipEndDate,
+                                PricePaid = InputModel.PricePaid,
+                                PricePaidDate = InputModel.PricePaidDate,
+                                GymID = InputModel.GymID,
+                                GymMembershipID = InputModel.GymMembershipID
+                            };
+                            await _context.GymMembershipMappingMasters.AddAsync(memberMap);
+                            await _context.SaveChangesAsync();
+                        }
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Message = "Invalid UserID";
+                        res.Status = false;
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Status = false;
+                res.Message = "An Error Occured While Adding New Studio";
+            }
+            return res;
+        }
+
         [HttpGet]
         [Route("GetAllGymDetails")]
         public async Task<ResponseModel> GetAllGymDetails()

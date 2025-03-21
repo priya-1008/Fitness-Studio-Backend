@@ -1,4 +1,5 @@
-﻿using System;
+﻿using DataModels.DBModels;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -26,5 +27,21 @@ namespace DataModels.IOModels
         public string GymAddress { get; set; } = string.Empty;
         public int UserID { get; set; }
         public bool IsActive { get; set; }
+    }
+    public class AddGymMemberInputModel
+    {
+        public int GymID { get; set; }
+        public int UserID { get; set; }
+        public string FirstName { get; set; } = string.Empty;
+        public string LastName { get; set; } = string.Empty;
+        public string PhoneNo { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+        public UserType UserType { get; set; }
+        public int GymMembershipID { get; set; }
+        public double PricePaid { get; set; }
+        public DateTime MembershipStartDate { get; set; }
+        public DateTime MembershipEndDate { get; set; }
+        public DateTime PricePaidDate { get; set; }
     }
 }

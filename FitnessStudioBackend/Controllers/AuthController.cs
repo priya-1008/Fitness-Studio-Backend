@@ -195,7 +195,7 @@ namespace FitnessStudioBackend.Controllers
                         res.Message = "Password Is Wrong!";
                         res.Data = new object();
                     }
-                   
+
                 }
                 else
                 {
@@ -473,8 +473,8 @@ namespace FitnessStudioBackend.Controllers
                     return res;
                 }
                 var datetime = DateTime.Now;
-                    var verifyotp = await _context.Database.
-                    ExecuteSqlInterpolatedAsync($@"EXEC VerifyOTP 
+                var verifyotp = await _context.Database.
+                ExecuteSqlInterpolatedAsync($@"EXEC VerifyOTP 
                     @AuthOTPID = {InputModel.AuthOTPID}, 
                     @OTP = {InputModel.OTP}, 
                     @IsValidTill = {DateTime.Now}");
@@ -546,8 +546,7 @@ namespace FitnessStudioBackend.Controllers
             var res = new ResponseModel();
             try
             {
-                var getallusers = await _context.UserMasters.
-                FromSqlInterpolated($"EXEC GetAllUsers").ToListAsync();
+                var getallusers = await _context.UserMasters.ToListAsync();
                 if (getallusers.Count() != 0)
                 {
                     res.Data = getallusers;
@@ -564,54 +563,6 @@ namespace FitnessStudioBackend.Controllers
             catch (Exception)
             {
                 res.Message = "An error occurred while processing your request.";
-                res.Status = false;
-            }
-            return res;
-        }
-
-        [HttpPost]
-        [Route("UpdateGymDetails")]
-        public async Task<ResponseModel> UpdateGymDetails(UpdateGymStudioInputModel InputModel)
-        {
-            var res = new ResponseModel();
-            try
-            {
-                if (InputModel != null)
-                {
-                    var gym = await _context.GymStudioMasters.FirstOrDefaultAsync(x => x.GymID == InputModel.GymID);
-                    if (gym != null)
-                    {
-                        gym.GymName = InputModel.GymName;
-                        gym.GymContactNo = InputModel.GymContactNo;
-                        gym.GymEmail = InputModel.GymEmail;
-                        gym.GymLogo = InputModel.GymLogo;
-                        gym.GymAddress = InputModel.GymAddress;
-                        gym.IsActive = InputModel.IsActive;
-
-                        _context.GymStudioMasters.Update(gym);
-                        _context.SaveChanges();
-
-                        res.Status = true;
-                        res.Data = gym;
-                        res.Message = "Gym Updated Successfully";
-                    }
-                    else
-                    {
-                        res.Data = new object();
-                        res.Message = "No Gym Found";
-                        res.Status = false;
-                    }
-                }
-                else
-                {
-                    res.Data = new object();
-                    res.Message = "Invalid Input";
-                    res.Status = false;
-                }
-            }
-            catch (Exception ex)
-            {
-                res.Message = ex.Message;
                 res.Status = false;
             }
             return res;
