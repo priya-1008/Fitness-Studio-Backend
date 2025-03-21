@@ -232,7 +232,7 @@ namespace FitnessStudioBackend.Controllers
                         return res;
                     }
                     var subscription = await _context.SubscriptionMasters.AnyAsync(x => x.SubscriptionID == inputModel.SubscriptionID);
-                    if (subscription)
+                    if (!subscription)
                     {
                         res.Status = false;
                         res.Message = "Subscription not properly selected";
@@ -251,6 +251,7 @@ namespace FitnessStudioBackend.Controllers
                     };
                     await _context.UserMasters.AddAsync(newUser);
                     await _context.SaveChangesAsync();
+                    res.Message = "New Studio Added Succesfully";
 
                     if (newUser.UserID != 0)
                     {
@@ -274,17 +275,17 @@ namespace FitnessStudioBackend.Controllers
                             await _context.GymStudioMasters.AddAsync(studio);
                             await _context.SaveChangesAsync();
 
-                            var subscriptionentry = new GymSubscriptionMaster()
-                            {
-                                GymID = studio.GymID,
-                                SubscriptionStartDate = inputModel.SubscriptionStartDate,
-                                SubscriptionEndDate = inputModel.SubscriptionStartDate.AddMonths(subscriptiondetails.Duration),
-                                SubscriptionID = subscriptiondetails.SubscriptionID,
-                                CreatedAt = dateTime,
-                                CreatedBy = inputModel.AdminID,
-                            };
-                            await _context.GymSubscriptionMasters.AddAsync(subscriptionentry);
-                            await _context.SaveChangesAsync();
+                            //var subscriptionentry = new GymSubscriptionMaster()
+                            //{
+                            //    GymID = studio.GymID,
+                            //    SubscriptionStartDate = inputModel.SubscriptionStartDate,
+                            //    SubscriptionEndDate = inputModel.SubscriptionStartDate.AddMonths(subscriptiondetails.Duration),
+                            //    SubscriptionID = subscriptiondetails.SubscriptionID,
+                            //    CreatedAt = dateTime,
+                            //    CreatedBy = inputModel.AdminID,
+                            //};
+                            //await _context.GymSubscriptionMasters.AddAsync(subscriptionentry);
+                            //await _context.SaveChangesAsync();
                         }
                     }
                 }
