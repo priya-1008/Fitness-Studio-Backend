@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Components.Forms;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Newtonsoft.Json;
+using System;
 
 namespace FitnessStudioBackend.Controllers
 {
@@ -208,6 +209,96 @@ namespace FitnessStudioBackend.Controllers
             {
                 res.Status = false;
                 res.Message = "An error occurred while logging in";
+            }
+            return res;
+        }
+
+        [HttpPost("AddNewGymStudio")]
+        public async Task<ResponseModel> AddNewGymStudio(AddGymStudioInputModelForSuperAdmin inputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var dateTime = DateTime.Now;
+                var user = await _context.UserMasters.AnyAsync(x => x.UserID == inputModel.AdminID);
+                if (user)
+                {
+                    var phoneNo = await _context.UserMasters.AnyAsync(x => x.PhoneNo.ToLower().Trim() == inputModel.PhoneNo);
+                    if (phoneNo)
+                    {
+                        res.Status = false;
+                        res.Message = "Already This Number Exists";
+                        res.Data = new object();
+                        return res;
+                    }
+                    var subscription = await _context.SubscriptionMasters.AnyAsync(x => x.SubscriptionID == inputModel.SubscriptionID);
+                    if (subscription)
+                    {
+                        res.Status = false;
+                        res.Message = "Subscription not properly selected";
+                        res.Data = new object();
+                        return res;
+                    }
+                    var newUser = new UserMaster()
+                    {
+                        FirstName = inputModel.FirstName,
+                        LastName = inputModel.LastName,
+                        Password = CryptoHelper.EncyptData(inputModel.Password),
+                        PhoneNo = inputModel.PhoneNo,
+                        UserType = UserType.GymAdmin,
+                        CreatedBy = inputModel.AdminID,
+                        CreatedAt = dateTime
+                    };
+                    await _context.UserMasters.AddAsync(newUser);
+                    await _context.SaveChangesAsync();
+
+                    if (newUser.UserID != 0)
+                    {
+                        var subscriptiondetails = await _context.SubscriptionMasters.FirstOrDefaultAsync(x => x.SubscriptionID == inputModel.SubscriptionID);
+                        if (subscriptiondetails != null)
+                        {
+                            var studiologo = await Common.UploadMediaWithName(inputModel.GymLogo, FileType.SupportAttachment, inputModel.GymName.Trim());
+                            var studio = new GymStudioMaster()
+                            {
+                                UserID = newUser.UserID,
+                                GymName = inputModel.GymName,
+                                GymContactNo = inputModel.GymContactNo,
+                                GymEmail = inputModel.GymEmail,
+                                GymLogo = studiologo,
+                                GymAddress = inputModel.GymAddress,
+                                IsActive = true,
+                                CreatedAt = dateTime,
+                                CreatedBy = newUser.UserID
+                            };
+
+                            await _context.GymStudioMasters.AddAsync(studio);
+                            await _context.SaveChangesAsync();
+
+                            var subscriptionentry = new GymSubscriptionMaster()
+                            {
+                                GymID = studio.GymID,
+                                SubscriptionStartDate = inputModel.SubscriptionStartDate,
+                                SubscriptionEndDate = inputModel.SubscriptionStartDate.AddMonths(subscriptiondetails.Duration),
+                                SubscriptionID = subscriptiondetails.SubscriptionID,
+                                CreatedAt = dateTime,
+                                CreatedBy = inputModel.AdminID,
+                            };
+                            await _context.GymSubscriptionMasters.AddAsync(subscriptionentry);
+                            await _context.SaveChangesAsync();
+                        }
+                    }
+                }
+                else
+                {
+                    res.Status = false;
+                    res.Data = new object();
+                    res.Message = "Invalid UserID !!";
+                }
+            }
+            catch(Exception)
+            {
+                res.Status = false;
+                res.Message = "An Error Occured While Adding New Studio or Gym";
             }
             return res;
         }
