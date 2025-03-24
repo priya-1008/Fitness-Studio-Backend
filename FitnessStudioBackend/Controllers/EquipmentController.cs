@@ -15,11 +15,11 @@ namespace FitnessStudioBackend.Controllers
     {
         private readonly FitnessStudioDBContext _context;
 
-        public EquipmentController(FitnessStudioDBContext context) 
+        public EquipmentController(FitnessStudioDBContext context)
         {
             this._context = context;
         }
-        
+
         [HttpGet]
         [Route("GetAllEquipmentDetails")]
         public async Task<ResponseModel> GetAllEquipmentDetails()
@@ -27,7 +27,7 @@ namespace FitnessStudioBackend.Controllers
             var res = new ResponseModel();
             try
             {
-                var equipment = await _context.equipmentDetailsMasters.ToListAsync();
+                var equipment = await _context.EquipmentDetailsMasters.ToListAsync();
                 if (equipment.Count() != 0)
                 {
                     res.Status = true;
@@ -58,21 +58,21 @@ namespace FitnessStudioBackend.Controllers
             {
                 if (inputModel != null)
                 {
-                        var newEquipment = new EquipmentDetailsMaster()
-                        {
-                            EquipmentName = inputModel.EquipmentName,
-                            EquipmentPrice = inputModel.EquipmentPrice,
-                            Image = inputModel.Image,
-                            PurchaseDate = inputModel.PurchaseDate,
-                            TotalWarrenty = inputModel.TotalWarrenty
-                        };
+                    var newEquipment = new EquipmentDetailsMaster()
+                    {
+                        EquipmentName = inputModel.EquipmentName,
+                        EquipmentPrice = inputModel.EquipmentPrice,
+                        EquipmentImage = inputModel.EquipmentImage,
+                        PurchaseDate = inputModel.PurchaseDate,
+                        TotalWarrenty = inputModel.TotalWarrenty
+                    };
 
-                    await _context.equipmentDetailsMasters.AddAsync(newEquipment);
-                        await _context.SaveChangesAsync();
+                    await _context.EquipmentDetailsMasters.AddAsync(newEquipment);
+                    await _context.SaveChangesAsync();
 
-                        res.Status = true;
-                        res.Data = newEquipment;
-                        res.Message = "New Equipment Added Successfully.";
+                    res.Status = true;
+                    res.Data = newEquipment;
+                    res.Message = "New Equipment Added Successfully.";
                 }
                 else
                 {
@@ -98,16 +98,16 @@ namespace FitnessStudioBackend.Controllers
             {
                 if (inputModel != null)
                 {
-                    var equipment = await _context.equipmentDetailsMasters.FirstOrDefaultAsync(x => x.EquipmentID == inputModel.EquipmentID);
+                    var equipment = await _context.EquipmentDetailsMasters.FirstOrDefaultAsync(x => x.EquipmentID == inputModel.EquipmentID);
                     if (equipment != null)
                     {
                         equipment.EquipmentName = inputModel.EquipmentName;
                         equipment.EquipmentPrice = inputModel.EquipmentPrice;
-                        equipment.PurchaseDate  = inputModel.PurchaseDate;
+                        equipment.PurchaseDate = inputModel.PurchaseDate;
                         equipment.TotalWarrenty = inputModel.TotalWarrenty;
-                        equipment.Image = inputModel.Image;
-                       
-                        _context.equipmentDetailsMasters.Update(equipment);
+                        equipment.EquipmentImage = inputModel.EquipmentImage;
+
+                        _context.EquipmentDetailsMasters.Update(equipment);
                         _context.SaveChanges();
 
                         res.Status = true;
@@ -143,10 +143,10 @@ namespace FitnessStudioBackend.Controllers
             var res = new ResponseModel();
             try
             {
-                var equipment = await _context.equipmentDetailsMasters.FirstOrDefaultAsync(x => x.EquipmentID == EquipmentId);
+                var equipment = await _context.EquipmentDetailsMasters.FirstOrDefaultAsync(x => x.EquipmentID == EquipmentId);
                 if (equipment != null)
                 {
-                    _context.equipmentDetailsMasters.Remove(equipment);
+                    _context.EquipmentDetailsMasters.Remove(equipment);
                     _context.SaveChanges();
 
                     res.Status = true;

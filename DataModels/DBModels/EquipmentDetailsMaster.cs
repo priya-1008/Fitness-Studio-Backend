@@ -7,14 +7,15 @@ using System.Threading.Tasks;
 
 namespace DataModels.DBModels
 {
-    public class EquipmentDetailsMaster
+    public class EquipmentDetailsMaster : TableBase
     {
         [Key]
         public int EquipmentID { get; set; }
-        public string EquipmentName { get; set; }
-        public string Image { get; set; }
+        public string EquipmentName { get; set; } = string.Empty;
+        public string EquipmentImage { get; set; } = string.Empty;
         public double EquipmentPrice { get; set; }
         public DateTime PurchaseDate { get; set; }
-        public string TotalWarrenty { get; set; }
+        public string TotalWarrenty { get; set; } = string.Empty;
+        public int GymID { get; set; }
     }
 }

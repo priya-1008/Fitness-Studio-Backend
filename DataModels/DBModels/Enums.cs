@@ -2,7 +2,7 @@
 {
     public enum FileType
     {
-        SupportAttachment
+        GymLogo, EquipmentImage, DietThumbnail,SupportAttachment
     }
     public enum UserType
     {

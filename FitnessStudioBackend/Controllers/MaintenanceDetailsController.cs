@@ -27,7 +27,7 @@ namespace FitnessStudioBackend.Controllers
             var res = new ResponseModel();
             try
             {
-                var maintain = await _context.maintenances.ToListAsync();
+                var maintain = await _context.MaintenanceMasters.ToListAsync();
                 if (maintain.Count != 0)
                 {
                     res.Status = true;
@@ -58,17 +58,17 @@ namespace FitnessStudioBackend.Controllers
             {
                 if (inputModel != null)
                 {
-                    var equipment = await _context.equipmentDetailsMasters.AnyAsync(x => x.EquipmentID == inputModel.EquipmentID);
+                    var equipment = await _context.EquipmentDetailsMasters.AnyAsync(x => x.EquipmentID == inputModel.EquipmentID);
                     if (equipment)
                     {
-                        var newMaintain = new Maintenance()
+                        var newMaintain = new EquipmentMaintenanceMaster()
                         {
                             Description = inputModel.Description,
                             PaidPrice = inputModel.PaidPrice,
                             EquipmentID = inputModel.EquipmentID
                         };
 
-                        await _context.maintenances.AddAsync(newMaintain);
+                        await _context.MaintenanceMasters.AddAsync(newMaintain);
                         await _context.SaveChangesAsync();
 
                         res.Status = true;
@@ -103,17 +103,17 @@ namespace FitnessStudioBackend.Controllers
             var res = new ResponseModel();
             try
             {
-                var equipment = await _context.equipmentDetailsMasters.AnyAsync(x => x.EquipmentID == inputModel.EquipmentID);
+                var equipment = await _context.EquipmentDetailsMasters.AnyAsync(x => x.EquipmentID == inputModel.EquipmentID);
                 if (equipment)
                 {
-                    var maintain = await _context.maintenances.FirstOrDefaultAsync(x => x.MaintenanceID == inputModel.MaintenanceID);
+                    var maintain = await _context.MaintenanceMasters.FirstOrDefaultAsync(x => x.MaintenanceID == inputModel.MaintenanceID);
                     if (maintain != null)
                     {
                         maintain.Description = inputModel.Description;
                         maintain.PaidPrice = inputModel.PaidPrice;
                         maintain.EquipmentID = inputModel.EquipmentID;
 
-                        _context.maintenances.Update(maintain);
+                        _context.MaintenanceMasters.Update(maintain);
                         _context.SaveChanges();
 
                         res.Data = new object();
@@ -148,11 +148,11 @@ namespace FitnessStudioBackend.Controllers
             var res = new ResponseModel();
             try
             {
-                var maintain = await _context.maintenances.FirstOrDefaultAsync(x => x.MaintenanceID == maintenanceID);
+                var maintain = await _context.MaintenanceMasters.FirstOrDefaultAsync(x => x.MaintenanceID == maintenanceID);
                 if (maintain != null)
                 {
                     // var deleteSubscription = await _context.Database.ExecuteSqlInterpolatedAsync($"EXEC DeleteSubscriptionFrom @SubscriptionID = {SubscriptionID}");
-                    _context.maintenances.Remove(maintain);
+                    _context.MaintenanceMasters.Remove(maintain);
                     await _context.SaveChangesAsync();
 
                     res.Message = "Maintenance Details Deleted Successfully";

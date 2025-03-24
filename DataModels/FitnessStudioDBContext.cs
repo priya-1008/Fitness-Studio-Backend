@@ -1,10 +1,5 @@
 ﻿using DataModels.DBModels;
 using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace DataModels
 {
@@ -24,7 +19,7 @@ namespace DataModels
         public DbSet<SupportMaster> SupportMasters { get; set; }
         public DbSet<SupportTypeMaster> SupportTypeMasters { get; set; }
         public DbSet<UserMaster> UserMasters { get; set; }
-        public DbSet<EquipmentDetailsMaster> equipmentDetailsMasters { get; set; }
-        public DbSet<Maintenance> maintenances { get; set; }
+        public DbSet<EquipmentDetailsMaster> EquipmentDetailsMasters { get; set; }
+        public DbSet<EquipmentMaintenanceMaster> MaintenanceMasters { get; set; }
     }
 }
