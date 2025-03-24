@@ -1,6 +1,7 @@
 ﻿using DataModels;
 using DataModels.DBModels;
 using DataModels.IOModels;
+using FitnessStudioBackend.CodeHelpers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -61,6 +62,8 @@ namespace FitnessStudioBackend.Controllers
                     var gym = await _context.GymStudioMasters.AnyAsync(x => x.GymID == inputModel.GymID);
                     if(user && gym)
                     {
+                        var supportAttachment = await Common.UploadMediaWithName(inputModel.SupportAttachment, FileType.SupportAttachment, inputModel.SupportTitle.Trim());
+
                         var newSupport = new SupportMaster()
                         {
                             SupportTypeID = inputModel.SupportTypeID,
@@ -68,7 +71,7 @@ namespace FitnessStudioBackend.Controllers
                             UserID = inputModel.UserID,
                             SupportTitle = inputModel.SupportTitle,
                             SupportDescription = inputModel.SupportDescription,
-                            SupportAttachment = inputModel.SupportAttachment,
+                            SupportAttachment = supportAttachment,
                             SupportStatus = inputModel.SupportStatus,
                             SupportAttachmentType = inputModel.SupportAttachmentType
                         };

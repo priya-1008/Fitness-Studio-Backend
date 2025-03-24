@@ -162,15 +162,15 @@ namespace FitnessStudioBackend.CodeHelpers
                     case FileType.SupportAttachment:
                         folder = Constants.SupportAttachment;
                         break;
-                    //case FileType.ProductCategory:
-                    //    folder = Constants.ProductCategory;
-                    //    break;
-                    //case FileType.AttributeImage:
-                    //    folder = Constants.AttributeImage;
-                    //    break;
-                    //case FileType.ProductImage:
-                    //    folder = Constants.ProductImages;
-                    //    break;
+                    case FileType.GymLogo:
+                        folder = Constants.GymLogo;
+                        break;
+                    case FileType.EquipmentImage:
+                        folder = Constants.EquipmentImage;
+                        break;
+                    case FileType.DietThumbnail:
+                        folder = Constants.DietThumbnail;
+                        break;
                     default:
                         break;
                 }
@@ -225,18 +225,18 @@ namespace FitnessStudioBackend.CodeHelpers
 
                 switch (fileType)
                 {
-                    //case FileType.StudioLogo:
-                    //    folder = Constants.StudioLogo;
-                    //    break;
-                    //case FileType.ProductCategory:
-                    //    folder = Constants.ProductCategory;
-                    //    break;
-                    //case FileType.AttributeImage:
-                    //    folder = Constants.AttributeImage;
-                    //    break;
-                    //case FileType.ProductImage:
-                    //    folder = Constants.ProductImages;
-                    //    break;
+                    case FileType.SupportAttachment:
+                        folder = Constants.SupportAttachment;
+                        break;
+                    case FileType.GymLogo:
+                        folder = Constants.GymLogo;
+                        break;
+                    case FileType.EquipmentImage:
+                        folder = Constants.EquipmentImage;
+                        break;
+                    case FileType.DietThumbnail:
+                        folder = Constants.DietThumbnail;
+                        break;
                 }
 
                 using (var client = new AmazonS3Client(Constants.S3AccessKey, Constants.S3SecretKey, config))

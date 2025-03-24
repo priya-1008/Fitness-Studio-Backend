@@ -1,6 +1,7 @@
 ﻿using DataModels;
 using DataModels.DBModels;
 using DataModels.IOModels;
+using FitnessStudioBackend.CodeHelpers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -58,6 +59,8 @@ namespace FitnessStudioBackend.Controllers
             {
                 if (inputModel != null)
                 {
+                    var euipmentImage = await Common.UploadMediaWithName(inputModel.EquipmentImage, FileType.EquipmentImage, inputModel.EquipmentName.Trim());
+
                     var gym = await _context.GymStudioMasters.AnyAsync(x => x.GymID == inputModel.GymID);
                     if (gym)
                     {

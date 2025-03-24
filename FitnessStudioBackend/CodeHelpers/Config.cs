@@ -17,6 +17,10 @@ namespace FitnessStudioBackend.CodeHelpers
         public static string S3BucketName = "FitnessStudio";
         public static string S3ServiceURL = "https://swami.blr1.digitaloceanspaces.com";
         public static string SupportAttachment = "SupportAttachment/";
+        public static string GymLogo = "GymLogo/";
+        public static string EquipmentImage = "EquipmentImage/";
+        public static string DietThumbnail = "DietThumbnail/";
+
         public static string GetFileURL(string filename, FileType fileType)
         {
             string url = S3ServiceURL + "/" + S3BucketName;
@@ -28,15 +32,15 @@ namespace FitnessStudioBackend.CodeHelpers
                     case FileType.SupportAttachment:
                         url += "/" + SupportAttachment;
                         break;
-                    //case FileType.ProductCategory:
-                    //    url += "/" + ProductCategory;
-                    //    break;
-                    //case FileType.AttributeImage:
-                    //    url += "/" + AttributeImage;
-                    //    break;
-                    //case FileType.ProductImage:
-                    //    url += "/" + ProductImages;
-                    //    break;
+                    case FileType.GymLogo:
+                        url += "/" + GymLogo;
+                        break;
+                    case FileType.EquipmentImage:
+                        url += "/" + EquipmentImage;
+                        break;
+                    case FileType.DietThumbnail:
+                        url += "/" + DietThumbnail;
+                        break;
                     default:
                         break;
                 }

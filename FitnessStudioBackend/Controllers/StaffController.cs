@@ -28,12 +28,17 @@ namespace FitnessStudioBackend.Controllers
             var res = new ResponseModel();
             try
             {
+                //var staff = await _context.StaffMasters.ToListAsync();
+                //if (staff.Count() != 0)
+                //{
+                //    res.Status = true;
+                //    res.Message = "Staff Details Fetched Successfully";
+                //    res.Data = staff;
+                //}
                 var staff = await _context.StaffMasters.ToListAsync();
-                if (staff.Count() != 0)
+                if(staff.Count() != 0)
                 {
-                    res.Status = true;
-                    res.Message = "Staff Details Fetched Successfully";
-                    res.Data = staff;
+
                 }
                 else
                 {
@@ -50,54 +55,54 @@ namespace FitnessStudioBackend.Controllers
             return res;
         }
 
-        [HttpPost]
-        [Route("AddStaffDetails")]
-        public async Task<ResponseModel> AddStaffDetails(AddStaffInputModel inputModel)
-        {
-            var res = new ResponseModel();
-            try
-            {
-                if(inputModel != null)
-                {
-                    var user = await _context.UserMasters.AnyAsync(x => x.UserID == inputModel.UserID);
-                    var gym = await _context.GymStudioMasters.AnyAsync(x => x.GymID == inputModel.GymID);
-                    if(user && gym)
-                    {
-                        var newStaff = new StaffMaster()
-                        {
-                            UserID = inputModel.UserID,
-                            GymID = inputModel.GymID,
-                            StaffType = inputModel.StaffType
-                        };
+        //[HttpPost]
+        //[Route("AddStaffDetails")]
+        //public async Task<ResponseModel> AddStaffDetails(AddStaffInputModel inputModel)
+        //{
+        //    var res = new ResponseModel();
+        //    try
+        //    {
+        //        if(inputModel != null)
+        //        {
+        //            var user = await _context.UserMasters.AnyAsync(x => x.UserID == inputModel.UserID);
+        //            var gym = await _context.GymStudioMasters.AnyAsync(x => x.GymID == inputModel.GymID);
+        //            if(user && gym)
+        //            {
+        //                var newStaff = new StaffMaster()
+        //                {
+        //                    UserID = inputModel.UserID,
+        //                    GymID = inputModel.GymID,
+        //                    StaffType = inputModel.StaffType
+        //                };
 
-                        await _context.StaffMasters.AddAsync(newStaff);
-                        await _context.SaveChangesAsync();
+        //                await _context.StaffMasters.AddAsync(newStaff);
+        //                await _context.SaveChangesAsync();
 
-                        res.Status = true;
-                        res.Data = newStaff;
-                        res.Message = "New Staff Details Added Successfully.";
-                    }
-                    else
-                    {
-                        res.Data = new object();
-                        res.Status = false;
-                        res.Message = "Invalid UserId or GymId";
-                    }
-                }
-                else
-                {
-                    res.Data = new object();
-                    res.Status = false;
-                    res.Message = "Invalid Input!";
-                }
-            }
-            catch (Exception ex)
-            {
-                res.Message = ex.Message;
-                res.Status = false;
-            }
-            return res;
-        }
+        //                res.Status = true;
+        //                res.Data = newStaff;
+        //                res.Message = "New Staff Details Added Successfully.";
+        //            }
+        //            else
+        //            {
+        //                res.Data = new object();
+        //                res.Status = false;
+        //                res.Message = "Invalid UserId or GymId";
+        //            }
+        //        }
+        //        else
+        //        {
+        //            res.Data = new object();
+        //            res.Status = false;
+        //            res.Message = "Invalid Input!";
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        res.Message = ex.Message;
+        //        res.Status = false;
+        //    }
+        //    return res;
+        //}
 
         [HttpPost]
         [Route("UpdateStaffDetails")]

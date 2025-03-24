@@ -257,7 +257,7 @@ namespace FitnessStudioBackend.Controllers
                         var subscriptiondetails = await _context.SubscriptionMasters.FirstOrDefaultAsync(x => x.SubscriptionID == inputModel.SubscriptionID);
                         if (subscriptiondetails != null)
                         {
-                            var studiologo = await Common.UploadMediaWithName(inputModel.GymLogo, FileType.SupportAttachment, inputModel.GymName.Trim());
+                            var studiologo = await Common.UploadMediaWithName(inputModel.GymLogo, FileType.GymLogo, inputModel.GymName.Trim());
                             var studio = new GymStudioMaster()
                             {
                                 UserID = newUser.UserID,

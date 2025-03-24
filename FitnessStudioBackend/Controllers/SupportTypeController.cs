@@ -110,7 +110,7 @@ namespace FitnessStudioBackend.Controllers
                     {
                         res.Data = new object();
                         res.Status = false;
-                        res.Message = "no Support Type Found";
+                        res.Message = "No Support Type Found";
                     }
                 }
                 else

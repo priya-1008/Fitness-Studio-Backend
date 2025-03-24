@@ -13,7 +13,7 @@ namespace DataModels.DBModels
         public int GymMembershipID { get; set; }
         public int GymID { get; set; }
         public string MembershipTitle { get; set; } = string.Empty;
-        public string MembershipDescription { get; set; } = string.Empty;
+        public string? MembershipDescription { get; set; } = string.Empty;
         public int Duration { get; set; }
         public double Price { get; set; }
     }

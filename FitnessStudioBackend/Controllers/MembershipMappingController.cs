@@ -78,7 +78,7 @@ namespace FitnessStudioBackend.Controllers
                         await _context.SaveChangesAsync();
 
                         res.Status = true;
-                        res.Data = newMembership;
+                        res.Data = new object();
                         res.Message = "New Membership Mapping Added Successfully";
                     }
                     else
@@ -131,7 +131,7 @@ namespace FitnessStudioBackend.Controllers
                             _context.SaveChanges();
 
                             res.Status = true;
-                            res.Data = membershipMap;
+                            res.Data = new object();
                             res.Message = "Membership Mapping Updated Successfully";
                         }
                         else
@@ -177,7 +177,7 @@ namespace FitnessStudioBackend.Controllers
                     await _context.SaveChangesAsync();
 
                     res.Status = true;
-                    res.Data = membership;
+                    res.Data = new object();
                     res.Message = "Gym Membership Mapping Deleted Successfully";
                 }
                 else
