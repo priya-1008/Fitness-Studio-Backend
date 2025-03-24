@@ -74,11 +74,17 @@ namespace FitnessStudioBackend.Controllers
                             res.Data = new object();
                             res.Message = "New Member Added Successfully";
                         }
+                        else
+                        {
+                            res.Status = false;
+                            res.Data = new object();
+                            res.Message = "Invalid UserID";
+                        }
                     }
                     else
                     {
                         res.Data = new object();
-                        res.Message = "Invalid UserID";
+                        res.Message = "Invalid Admin";
                         res.Status = false;
                     }
                 }
@@ -86,7 +92,7 @@ namespace FitnessStudioBackend.Controllers
             catch (Exception ex)
             {
                 res.Status = false;
-                res.Message = "An Error Occured While Adding New Studio";
+                res.Message = "An Error Occurred While Processing Your Request";
             }
             return res;
         }
@@ -419,8 +425,8 @@ namespace FitnessStudioBackend.Controllers
             return res;
         }
 
-        [HttpGet("GetAccessFromModeuleType/")]
-        public async Task<ResponseModel> GetAccessFromModeuleType(int UserID, ModuleLists ModuleLists)
+        [HttpGet("GetAccessFromModuleType/")]
+        public async Task<ResponseModel> GetAccessFromModuleType(int UserID, ModuleLists ModuleLists)
         {
             var res = new ResponseModel();
             try

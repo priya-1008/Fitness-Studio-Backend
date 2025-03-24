@@ -31,7 +31,7 @@ namespace FitnessStudioBackend.Controllers
                 {
                     res.Status = true;
                     res.Message = "Support  Fetched Successfully";
-                    res.Data = supports;
+                    res.Data = new object();
                 }
                 else
                 {

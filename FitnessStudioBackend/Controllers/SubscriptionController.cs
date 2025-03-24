@@ -160,7 +160,7 @@ namespace FitnessStudioBackend.Controllers
                         //@Duration = {InputModel.Duration}, 
                         //@MaximumStaffLimit = {InputModel.MaximumStaffLimit}, 
                         //@SubscriptionPrice = {InputModel.SubscriptionPrice}, 
-                        //@UpdatedAt = {DateTime.Now}").ToListAsync();
+                        //@UpdatedAt = {DateTime.Now}").ToListAsync(); 
                         subscription.SubscriptionTitle = InputModel.SubscriptionTitle;
                         subscription.SubscriptionDescription = InputModel.SubscriptionDescription;
                         subscription.SubscriptionPrice = InputModel.SubscriptionPrice;

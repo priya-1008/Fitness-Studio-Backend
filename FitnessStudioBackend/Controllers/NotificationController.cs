@@ -38,7 +38,7 @@ namespace FitnessStudioBackend.Controllers
                 else
                 {
                     res.Data = new object();
-                    res.Message = "Notification Deatils Not Found!";
+                    res.Message = "Notification Details Not Found!";
                     res.Status = false;
                 }
             }

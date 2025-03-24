@@ -112,7 +112,7 @@ namespace FitnessStudioBackend.Controllers
                 InputData.LastName = InputData.LastName;
                 InputData.Password = CryptoHelper.EncyptData(InputData.Password);
                 InputData.CreatedAt = DateTime.Now;
-                InputData.UserType = InputData.UserType;
+                InputData.UserType = UserType.SuperAdmin;
                 await _context.UserMasters.AddAsync(InputData);
                 await _context.SaveChangesAsync();
 
@@ -212,7 +212,7 @@ namespace FitnessStudioBackend.Controllers
             }
             return res;
         }
-
+        [Authorize]
         [HttpPost("AddNewGymStudio")]
         public async Task<ResponseModel> AddNewGymStudio(AddGymStudioInputModelForSuperAdmin inputModel)
         {
@@ -303,7 +303,7 @@ namespace FitnessStudioBackend.Controllers
             catch (Exception)
             {
                 res.Status = false;
-                res.Message = "An Error Occured While Adding New Studio or Gym";
+                res.Message = "An Error Occur While Adding New Studio or Gym";
             }
             return res;
         }
@@ -528,8 +528,8 @@ namespace FitnessStudioBackend.Controllers
                         var otpdata = sendotp.First();
                         var message = "";
 
-                        // if (sendmail)
-                        // {
+                        //if (sendmail)
+                        //{
                         res.Data = otpdata;
                         res.Message = "OTP Sent Successfully";
                         res.Status = true;
@@ -557,7 +557,7 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception)
             {
-                res.Message = "An Error Occured While Sending OTP";
+                res.Message = "An Error Occurred While Sending OTP";
                 res.Status = false;
             }
             return res;

@@ -37,7 +37,7 @@ namespace FitnessStudioBackend.Controllers
                 else
                 {
                     res.Data = new object();
-                    res.Message = "Maintenance Deatils Not Found!";
+                    res.Message = "Maintenance Details Not Found!";
                     res.Status = false;
                 }
             }
@@ -117,7 +117,7 @@ namespace FitnessStudioBackend.Controllers
                         _context.SaveChanges();
 
                         res.Data = new object();
-                        res.Message = "Maintenane Details Updated Successfully";
+                        res.Message = "Maintenance Details Updated Successfully";
                         res.Status = true;
                     }
                     else

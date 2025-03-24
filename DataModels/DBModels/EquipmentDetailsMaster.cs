@@ -15,7 +15,7 @@ namespace DataModels.DBModels
         public string EquipmentImage { get; set; } = string.Empty;
         public double EquipmentPrice { get; set; }
         public DateTime PurchaseDate { get; set; }
-        public string TotalWarrenty { get; set; } = string.Empty;
+        public string TotalWarranty { get; set; } = string.Empty;
         public int GymID { get; set; }
     }
 }

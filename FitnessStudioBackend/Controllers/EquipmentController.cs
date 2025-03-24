@@ -58,21 +58,34 @@ namespace FitnessStudioBackend.Controllers
             {
                 if (inputModel != null)
                 {
-                    var newEquipment = new EquipmentDetailsMaster()
+                    var gym = await _context.GymStudioMasters.AnyAsync(x => x.GymID == inputModel.GymID);
+                    if (gym)
                     {
-                        EquipmentName = inputModel.EquipmentName,
-                        EquipmentPrice = inputModel.EquipmentPrice,
-                        EquipmentImage = inputModel.EquipmentImage,
-                        PurchaseDate = inputModel.PurchaseDate,
-                        TotalWarrenty = inputModel.TotalWarrenty
-                    };
+                        var newEquipment = new EquipmentDetailsMaster()
+                        {
+                            GymID = inputModel.GymID,
+                            EquipmentName = inputModel.EquipmentName,
+                            EquipmentPrice = inputModel.EquipmentPrice,
+                            EquipmentImage = inputModel.EquipmentImage,
+                            PurchaseDate = inputModel.PurchaseDate,
+                            TotalWarranty = inputModel.TotalWarranty
+                        };
 
-                    await _context.EquipmentDetailsMasters.AddAsync(newEquipment);
-                    await _context.SaveChangesAsync();
+                        await _context.EquipmentDetailsMasters.AddAsync(newEquipment);
+                        await _context.SaveChangesAsync();
 
-                    res.Status = true;
-                    res.Data = newEquipment;
-                    res.Message = "New Equipment Added Successfully.";
+                        res.Status = true;
+                        res.Data = new object();
+                        res.Message = "New Equipment Added Successfully.";
+                    }
+
+                    else
+                    {
+                        res.Status = false;
+                        res.Data = new object();
+                        res.Message = "Invalid GYM ID";
+                    }
+                   
                 }
                 else
                 {
@@ -104,14 +117,14 @@ namespace FitnessStudioBackend.Controllers
                         equipment.EquipmentName = inputModel.EquipmentName;
                         equipment.EquipmentPrice = inputModel.EquipmentPrice;
                         equipment.PurchaseDate = inputModel.PurchaseDate;
-                        equipment.TotalWarrenty = inputModel.TotalWarrenty;
+                        equipment.TotalWarranty = inputModel.TotalWarranty;
                         equipment.EquipmentImage = inputModel.EquipmentImage;
 
                         _context.EquipmentDetailsMasters.Update(equipment);
                         _context.SaveChanges();
 
                         res.Status = true;
-                        res.Data = equipment;
+                        res.Data = new object();
                         res.Message = "Equipment Details Updated Successfully.";
                     }
                     else
