@@ -251,7 +251,6 @@ namespace FitnessStudioBackend.Controllers
                     };
                     await _context.UserMasters.AddAsync(newUser);
                     await _context.SaveChangesAsync();
-                    res.Message = "New Studio Added Succesfully";
 
                     if (newUser.UserID != 0)
                     {
@@ -275,28 +274,33 @@ namespace FitnessStudioBackend.Controllers
                             await _context.GymStudioMasters.AddAsync(studio);
                             await _context.SaveChangesAsync();
 
-                            //var subscriptionentry = new GymSubscriptionMaster()
-                            //{
-                            //    GymID = studio.GymID,
-                            //    SubscriptionStartDate = inputModel.SubscriptionStartDate,
-                            //    SubscriptionEndDate = inputModel.SubscriptionStartDate.AddMonths(subscriptiondetails.Duration),
-                            //    SubscriptionID = subscriptiondetails.SubscriptionID,
-                            //    CreatedAt = dateTime,
-                            //    CreatedBy = inputModel.AdminID,
-                            //};
-                            //await _context.GymSubscriptionMasters.AddAsync(subscriptionentry);
-                            //await _context.SaveChangesAsync();
+                            var subscriptionentry = new GymSubscriptionMaster()
+                            {
+                                GymID = studio.GymID,
+                                SubscriptionStartDate = inputModel.SubscriptionStartDate,
+                                SubscriptionEndDate = inputModel.SubscriptionStartDate.AddMonths(subscriptiondetails.Duration),
+                                SubscriptionID = subscriptiondetails.SubscriptionID,
+                                CreatedAt = dateTime,
+                                CreatedBy = inputModel.AdminID,
+                            };
+                            await _context.GymSubscriptionMasters.AddAsync(subscriptionentry);
+                            await _context.SaveChangesAsync();
                         }
+
+                        res.Data = new object();
+                        res.Message = "New Gym Studio Added Successfully";
+                        res.Status = true;
+
                     }
                 }
                 else
                 {
                     res.Status = false;
                     res.Data = new object();
-                    res.Message = "Invalid UserID !!";
+                    res.Message = "Invalid Admin!!";
                 }
             }
-            catch(Exception)
+            catch (Exception)
             {
                 res.Status = false;
                 res.Message = "An Error Occured While Adding New Studio or Gym";
@@ -389,7 +393,6 @@ namespace FitnessStudioBackend.Controllers
                     res.Status = false;
                     return res;
                 }
-                var password = CryptoHelper.EncyptData(InputModel.Password);
                 //var user = await _context.UserMasters
                 //.FromSqlInterpolated($@"EXEC GymStaffLogin 
                 //@PhoneNo = {InputModel.PhoneNo}, 
@@ -400,8 +403,8 @@ namespace FitnessStudioBackend.Controllers
                 var userdata = await _context.UserMasters.FirstOrDefaultAsync(x => x.PhoneNo == InputModel.PhoneNo && x.UserType == UserType.GymStaff);
                 if (userdata != null)
                 {
-                    InputModel.Password = password;
-                    if (userdata.PhoneNo == InputModel.PhoneNo && userdata.Password == InputModel.Password)
+                    var password = CryptoHelper.EncyptData(InputModel.Password);
+                    if (userdata.Password == password)
                     {
                         var loginResponseData = JsonConvert.DeserializeObject<SignupResponseModel>(JsonConvert.SerializeObject(userdata));
                         loginResponseData!.Token = Common.GetToken(loginResponseData.UserID);
@@ -409,6 +412,11 @@ namespace FitnessStudioBackend.Controllers
                         res.Status = true;
                         res.Message = "Login successful!";
                         res.Data = loginResponseData;
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Message = "Wrong Password. Please check your password";
                     }
                 }
                 else
@@ -447,7 +455,6 @@ namespace FitnessStudioBackend.Controllers
                     res.Status = false;
                     return res;
                 }
-                var password = CryptoHelper.EncyptData(InputModel.Password);
                 //var user = await _context.UserMasters
                 //.FromSqlInterpolated($@"EXEC GymMemberLogin 
                 //@PhoneNo = {InputModel.PhoneNo}, 
@@ -458,8 +465,8 @@ namespace FitnessStudioBackend.Controllers
                 var userdata = await _context.UserMasters.FirstOrDefaultAsync(x => x.PhoneNo == InputModel.PhoneNo && x.UserType == UserType.Member);
                 if (userdata != null)
                 {
-                    InputModel.Password = password;
-                    if (userdata.PhoneNo == InputModel.PhoneNo && userdata.Password == InputModel.Password)
+                    var password = CryptoHelper.EncyptData(InputModel.Password);
+                    if (userdata.Password == password)
                     {
                         var loginResponseData = JsonConvert.DeserializeObject<SignupResponseModel>(JsonConvert.SerializeObject(userdata));
                         loginResponseData!.Token = Common.GetToken(loginResponseData.UserID);
@@ -467,6 +474,12 @@ namespace FitnessStudioBackend.Controllers
                         res.Status = true;
                         res.Message = "Login successful!";
                         res.Data = loginResponseData;
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Status = false;
+                        res.Message = "Wrong Password. Please Check your Password";
                     }
                 }
                 else

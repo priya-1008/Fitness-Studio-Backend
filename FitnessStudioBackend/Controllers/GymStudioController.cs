@@ -50,17 +50,12 @@ namespace FitnessStudioBackend.Controllers
                             UserType = UserType.Member,
                             CreatedBy = InputModel.UserID,
                             CreatedAt = DateTime.Now
-
                         };
 
                         await _context.UserMasters.AddAsync(newMember);
                         await _context.SaveChangesAsync();
 
-                        res.Status = true;
-                        res.Data = new object();
-                        res.Message = "New Member Added Successfully";
-
-                        if(newMember.UserID  != 0)
+                        if (newMember.UserID != 0)
                         {
                             var memberMap = new GymMembershipMappingMaster()
                             {
@@ -74,6 +69,10 @@ namespace FitnessStudioBackend.Controllers
                             };
                             await _context.GymMembershipMappingMasters.AddAsync(memberMap);
                             await _context.SaveChangesAsync();
+
+                            res.Status = true;
+                            res.Data = new object();
+                            res.Message = "New Member Added Successfully";
                         }
                     }
                     else
@@ -92,8 +91,7 @@ namespace FitnessStudioBackend.Controllers
             return res;
         }
 
-        [HttpGet]
-        [Route("GetAllGymDetails")]
+        [HttpGet("GetAllGymDetails")]
         public async Task<ResponseModel> GetAllGymDetails()
         {
             var response = new ResponseModel();
@@ -109,16 +107,83 @@ namespace FitnessStudioBackend.Controllers
                 else
                 {
                     response.Status = false;
-                    response.Data = new object();
+                    response.Data = new List<GymStudioMaster>();
                     response.Message = "No Gyms Data Found";
                 }
             }
-            catch (Exception ex) 
+            catch (Exception ex)
             {
                 response.Status = false;
                 response.Message = "An Error Occur While Processing Request";
             }
             return response;
+        }
+
+        [HttpPost("AddStaffMember")]
+        public async Task<ResponseModel> AddStaffMember(AddStaffMemberInputModel InputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var admin = await _context.UserMasters.AnyAsync(x => x.UserID == InputModel.AdminID);
+                if (admin)
+                {
+                    var existingstaff = await _context.UserMasters.AnyAsync(x => x.PhoneNo == InputModel.StaffPhoneNumber);
+                    if (!existingstaff)
+                    {
+                        var newstaff = new UserMaster()
+                        {
+                            UserType = UserType.GymStaff,
+                            Email = InputModel.StaffEmail,
+                            FirstName = InputModel.StaffFirstName,
+                            LastName = InputModel.StaffLastName,
+                            Password = CryptoHelper.EncyptData(InputModel.StaffPassword),
+                            PhoneNo = InputModel.StaffPhoneNumber,
+                            CreatedAt = DateTime.Now,
+                            CreatedBy = InputModel.AdminID
+                        };
+
+                        await _context.UserMasters.AddAsync(newstaff);
+                        await _context.SaveChangesAsync();
+
+                        if (newstaff.UserID != 0)
+                        {
+                            var staff = new StaffMaster()
+                            {
+                                GymID = InputModel.GymID,
+                                UserID = newstaff.UserID,
+                                StaffType = InputModel.StaffType,
+                                CreatedAt = DateTime.Now,
+                                CreatedBy = InputModel.AdminID
+                            };
+                            await _context.StaffMasters.AddAsync(staff);
+                            await _context.SaveChangesAsync();
+
+                            res.Data = new object();
+                            res.Message = "Staff Member Added Successfully";
+                            res.Status = true;
+                        }
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Status = false;
+                        res.Message = "Already Staff Member Exists from this Phone Number";
+                    }
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Status = false;
+                    res.Message = "Invalid Admin";
+                }
+            }
+            catch (Exception)
+            {
+                res.Message = "An error occurred while processing your request.";
+                res.Status = false;
+            }
+            return res;
         }
 
         [HttpPost("AddGymDetails")]
@@ -165,7 +230,7 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
-                res.Message= ex.Message;
+                res.Message = ex.Message;
                 res.Status = false;
             }
             return res;
@@ -194,7 +259,7 @@ namespace FitnessStudioBackend.Controllers
                         _context.SaveChanges();
 
                         res.Status = true;
-                        res.Data = gym;
+                        res.Data = new object();
                         res.Message = "Gym Updated Successfully";
                     }
                     else
@@ -219,21 +284,20 @@ namespace FitnessStudioBackend.Controllers
             return res;
         }
 
-        [HttpGet]
-        [Route("DeleteGymDetails/{gymId}")]
+        [HttpGet("DeleteGymDetails/{gymId}")]
         public async Task<ResponseModel> DeleteGymFromGymId(int gymId)
         {
             var res = new ResponseModel();
             try
             {
                 var gym = await _context.GymStudioMasters.FirstOrDefaultAsync(x => x.GymID == gymId);
-                if(gym != null)
+                if (gym != null)
                 {
                     _context.GymStudioMasters.Remove(gym);
                     await _context.SaveChangesAsync();
 
                     res.Status = true;
-                    res.Data = gym;
+                    res.Data = new object();
                     res.Message = "Gym Deleted Successfully";
                 }
                 else
@@ -243,9 +307,268 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "No Gym Found";
                 }
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 res.Message = ex.Message;
+                res.Status = false;
+            }
+            return res;
+        }
+
+        [HttpPost("AddNewOrUpdateRoles")]
+        public async Task<ResponseModel> AddNewOrUpdateRoles(AddOrUpdateRolesInputModel InputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var admin = Common.GetCurrentUser(this);
+                if (admin != 0)
+                {
+                    var user = await _context.UserMasters.AnyAsync(x => x.UserID == InputModel.UserID);
+                    if (user)
+                    {
+                        foreach (var item in InputModel.RolesInputModels)
+                        {
+                            var existingrole = await _context.StaffRoleAccessMasters.FirstOrDefaultAsync(x => x.StaffRoleID == item.StaffRoleID);
+                            if (existingrole != null)
+                            {
+                                existingrole.ModuleLists = item.ModuleList;
+                                existingrole.ModuleAccessView = item.ModuleAccesssView;
+                                existingrole.UpdatedBy = admin;
+                                existingrole.UpdatedAt = DateTime.Now;
+
+                                _context.StaffRoleAccessMasters.Update(existingrole);
+                                await _context.SaveChangesAsync();
+                            }
+                            else
+                            {
+                                var newrole = new StaffRoleAccessMaster()
+                                {
+                                    ModuleLists = item.ModuleList,
+                                    ModuleAccessView = item.ModuleAccesssView,
+                                    UserID = InputModel.UserID,
+                                    CreatedAt = DateTime.Now,
+                                    CreatedBy = admin,
+                                };
+                                await _context.AddAsync(newrole);
+                                await _context.SaveChangesAsync();
+                            }
+                        }
+
+                        res.Status = true;
+                        res.Data = new object();
+                        res.Message = "Roles Updated Successfully";
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Status = false;
+                        res.Message = "Invalid Selected User";
+                    }
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Status = false;
+                    res.Message = "Admin not found";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Message = ex.Message;
+                res.Status = false;
+            }
+            return res;
+        }
+
+        [HttpGet("GetAllRolesFrom/{UserID:int}")]
+        public async Task<ResponseModel> GetAllRolesFrom(int UserID)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var user = await _context.UserMasters.AnyAsync(x => x.UserID == UserID);
+                if (user)
+                {
+                    var roles = await _context.StaffRoleAccessMasters.Where(x => x.UserID == UserID).ToListAsync();
+                    if (roles.Count() != 0)
+                    {
+                        res.Status = true;
+                        res.Message = "Roles Fetched Successfully";
+                        res.Data = roles;
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Status = false;
+                        res.Message = "Roles not found";
+                    }
+                }
+                else
+                {
+                    res.Status = false;
+                    res.Message = "User not found";
+                    res.Data = new object();
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Message = ex.Message;
+                res.Status = false;
+            }
+            return res;
+        }
+
+        [HttpGet("GetAccessFromModeuleType/")]
+        public async Task<ResponseModel> GetAccessFromModeuleType(int UserID, ModuleLists ModuleLists)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var user = await _context.UserMasters.AnyAsync(x => x.UserID == UserID);
+                if (user)
+                {
+                    var access = await _context.StaffRoleAccessMasters.FirstOrDefaultAsync(x => x.UserID == UserID && x.ModuleLists == ModuleLists);
+                    if (access != null)
+                    {
+                        res.Status = true;
+                        res.Message = "Access Fetched Successfully";
+                        res.Data = access;
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Status = false;
+                        res.Message = "Access not found";
+                    }
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Status = false;
+                    res.Message = "User not found";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Message = ex.Message;
+                res.Status = false;
+            }
+            return res;
+        }
+
+        [HttpGet("DeleteRoleFrom/{StaffRoleID:int}")]
+        public async Task<ResponseModel> DeleteRoleFrom(int StaffRoleID)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var role = await _context.StaffRoleAccessMasters.FirstOrDefaultAsync(x => x.StaffRoleID == StaffRoleID);
+                if (role != null)
+                {
+                    _context.StaffRoleAccessMasters.Remove(role);
+                    await _context.SaveChangesAsync();
+                    res.Message = "Role Deleted Successfully";
+                    res.Status = true;
+                    res.Data = new object();
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Status = false;
+                    res.Message = "Role not found";
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Message = ex.Message;
+                res.Status = false;
+            }
+            return res;
+        }
+
+        [HttpGet("DeleteStaffMember")]
+        public async Task<ResponseModel> DeleteStaffMember(int UserID)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var user = await _context.UserMasters.FirstOrDefaultAsync(x => x.UserID == UserID);
+                if (user != null)
+                {
+                    var staffdetails = await _context.StaffMasters.FirstOrDefaultAsync(x => x.UserID == UserID);
+                    if (staffdetails != null)
+                    {
+                        _context.StaffMasters.Remove(staffdetails);
+                    }
+                    var roles = await _context.StaffRoleAccessMasters.Where(x => x.UserID == UserID).ToListAsync();
+                    if (roles.Count != 0)
+                    {
+                        _context.StaffRoleAccessMasters.RemoveRange(roles);
+                    }
+                    _context.UserMasters.Remove(user);
+                    await _context.SaveChangesAsync();
+
+                    res.Data = new object();
+                    res.Status = true;
+                    res.Message = "Staff Member deleted Successfully";
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "Invalid Staff Member Selected";
+                    res.Status = false;
+                }
+            }
+            catch (Exception)
+            {
+                res.Message = "An error occurred while processing your request.";
+                res.Status = false;
+            }
+            return res;
+        }
+
+        [HttpPost("UpdateStaffDetails")]
+        public async Task<ResponseModel> UpdateStaffDetails(UpdateStaffDetailsInputModel InputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var admin = await _context.UserMasters.AnyAsync(x => x.UserID == InputModel.AdminID);
+                if (admin)
+                {
+                    var staffuser = await _context.UserMasters.FirstOrDefaultAsync(x => x.UserID == InputModel.UserID);
+                    if (staffuser != null)
+                    {
+                        staffuser.FirstName = InputModel.FirstName;
+                        staffuser.LastName = InputModel.LastName;
+                        staffuser.Password = CryptoHelper.EncyptData(InputModel.Password);
+
+                        _context.UserMasters.Update(staffuser);
+                        await _context.SaveChangesAsync();
+
+                        var staff = await _context.StaffMasters.FirstOrDefaultAsync(x => x.StaffID == InputModel.StaffID);
+
+                        res.Data = new object();
+                        res.Status = true;
+                        res.Message = "Staff Updated Successfully";
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Message = "Invalid Staff Selected";
+                        res.Status = false;
+                    }
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "Invalid Admin ID";
+                }
+            }
+            catch (Exception)
+            {
+                res.Message = "An error occurred while processing your request.";
                 res.Status = false;
             }
             return res;

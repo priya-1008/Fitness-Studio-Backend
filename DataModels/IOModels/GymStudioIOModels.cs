@@ -44,4 +44,36 @@ namespace DataModels.IOModels
         public DateTime MembershipEndDate { get; set; }
         public DateTime PricePaidDate { get; set; }
     }
+    public class AddStaffMemberInputModel
+    {
+        public int AdminID { get; set; }
+        public int GymID { get; set; }
+        public string StaffFirstName { get; set; } = string.Empty;
+        public string StaffLastName { get; set; } = string.Empty;
+        public string StaffPhoneNumber { get; set; } = string.Empty;
+        public string StaffEmail { get; set; } = string.Empty;
+        public StaffType StaffType { get; set; }
+        public string StaffPassword { get; set; } = string.Empty;
+    }
+    public class AddOrUpdateRolesInputModel
+    {
+        public int UserID { get; set; }
+        public List<RolesInputModel> RolesInputModels { get; set; } = new List<RolesInputModel>();
+    }
+    public class RolesInputModel
+    {
+        public int StaffRoleID { get; set; }
+        public ModuleLists ModuleList { get; set; }
+        public ModuleAccessView ModuleAccesssView { get; set; }
+    }
+    public class UpdateStaffDetailsInputModel
+    {
+        public int AdminID { get; set; }
+        public int StaffID { get; set; }
+        public int UserID { get; set; }
+        public string FirstName { get; set; } = string.Empty;
+        public string LastName { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+        public StaffType StaffType { get; set; }
+    }
 }
