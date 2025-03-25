@@ -212,7 +212,7 @@ namespace FitnessStudioBackend.Controllers
             }
             return res;
         }
-        [Authorize]
+
         [HttpPost("AddNewGymStudio")]
         public async Task<ResponseModel> AddNewGymStudio(AddGymStudioInputModelForSuperAdmin inputModel)
         {
@@ -246,6 +246,7 @@ namespace FitnessStudioBackend.Controllers
                         Password = CryptoHelper.EncyptData(inputModel.Password),
                         PhoneNo = inputModel.PhoneNo,
                         UserType = UserType.GymAdmin,
+                        Email = inputModel.Email,
                         CreatedBy = inputModel.AdminID,
                         CreatedAt = dateTime
                     };
@@ -281,6 +282,7 @@ namespace FitnessStudioBackend.Controllers
                                 SubscriptionEndDate = inputModel.SubscriptionStartDate.AddMonths(subscriptiondetails.Duration),
                                 SubscriptionID = subscriptiondetails.SubscriptionID,
                                 CreatedAt = dateTime,
+                                PricePaid = inputModel.PaidPrice,
                                 CreatedBy = inputModel.AdminID,
                             };
                             await _context.GymSubscriptionMasters.AddAsync(subscriptionentry);
@@ -290,7 +292,6 @@ namespace FitnessStudioBackend.Controllers
                         res.Data = new object();
                         res.Message = "New Gym Studio Added Successfully";
                         res.Status = true;
-
                     }
                 }
                 else

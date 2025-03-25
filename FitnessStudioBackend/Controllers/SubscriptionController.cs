@@ -46,7 +46,9 @@ namespace FitnessStudioBackend.Controllers
                             SubscriptionDescription = InputModel.SubscriptionDescription,
                             SubscriptionPrice = InputModel.SubscriptionPrice,
                             Duration = InputModel.Duration,
-                            MaximumStaffLimit = InputModel.MaximumStaffLimit
+                            MaximumStaffLimit = InputModel.MaximumStaffLimit,
+                            CreatedAt = DateTime.Now,
+                            CreatedBy = InputModel.UserID
                         };
 
                         await _context.SubscriptionMasters.AddAsync(newsub);
@@ -64,7 +66,7 @@ namespace FitnessStudioBackend.Controllers
 
                     }
                 }
-               
+
                 else
                 {
                     res.Data = new object();
@@ -120,9 +122,9 @@ namespace FitnessStudioBackend.Controllers
                     // var deleteSubscription = await _context.Database.ExecuteSqlInterpolatedAsync($"EXEC DeleteSubscriptionFrom @SubscriptionID = {SubscriptionID}");
                     _context.SubscriptionMasters.Remove(Subscription);
                     await _context.SaveChangesAsync();
-                    
+
                     res.Message = "Subscription Deleted Successfully";
-                    res.Status= true;
+                    res.Status = true;
                     res.Data = new object();
                 }
                 else
@@ -166,14 +168,16 @@ namespace FitnessStudioBackend.Controllers
                         subscription.SubscriptionPrice = InputModel.SubscriptionPrice;
                         subscription.Duration = InputModel.Duration;
                         subscription.MaximumStaffLimit = InputModel.MaximumStaffLimit;
+                        subscription.UpdatedAt = DateTime.Now;
+                        subscription.UpdatedBy = InputModel.UserID;
 
                         _context.SubscriptionMasters.Update(subscription);
-                        _context.SaveChanges();
+                        await _context.SaveChangesAsync();
 
                         res.Data = new object();
                         res.Message = "Subscription Updated Successfully";
                         res.Status = true;
-                   }
+                    }
                     else
                     {
                         res.Data = new object();

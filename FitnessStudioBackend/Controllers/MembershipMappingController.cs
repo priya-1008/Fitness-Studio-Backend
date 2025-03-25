@@ -164,7 +164,7 @@ namespace FitnessStudioBackend.Controllers
         }
 
         [HttpGet]
-        [Route("DeleteMembershipMappingDetails/{membershipMapId}")]
+        [Route("DeleteMembershipMappingDetails/")]
         public async Task<ResponseModel> DeleteGymMembershipMappingFrom(int membershipMapId)
         {
             var res = new ResponseModel();

@@ -153,7 +153,7 @@ namespace FitnessStudioBackend.Controllers
             return res;
         }
         [HttpGet]
-        [Route("DeleteSupportsDetails/{supportId}")]
+        [Route("DeleteSupportsDetails/")]
         public async Task<ResponseModel> DeleteSupportsDetails(int supportId)
         {
             var res = new ResponseModel();

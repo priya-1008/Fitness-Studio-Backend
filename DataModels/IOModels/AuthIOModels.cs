@@ -50,11 +50,7 @@ namespace DataModels.IOModels
         public string GymEmail { get; set; } = string.Empty;
         public string GymLogo { get; set; } = string.Empty;
         public string GymAddress { get; set; } = string.Empty;
-        public int GymSubscriptionID { get; set; }
-        public int GymID { get; set; }
-        public double SubscriptionPrice { get; set; }
         public DateTime SubscriptionStartDate { get; set; }
-        public DateTime SubscriptionEndDate { get; set; }
 
     }
 }

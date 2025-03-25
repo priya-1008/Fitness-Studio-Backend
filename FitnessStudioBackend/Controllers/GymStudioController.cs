@@ -290,7 +290,7 @@ namespace FitnessStudioBackend.Controllers
             return res;
         }
 
-        [HttpGet("DeleteGymDetails/{gymId}")]
+        [HttpGet("DeleteGymDetails/")]
         public async Task<ResponseModel> DeleteGymFromGymId(int gymId)
         {
             var res = new ResponseModel();

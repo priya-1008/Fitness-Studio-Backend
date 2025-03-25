@@ -2,7 +2,7 @@
 {
     public enum FileType
     {
-        GymLogo, EquipmentImage, DietThumbnail,SupportAttachment
+        GymLogo, EquipmentImage, DietThumbnail, SupportAttachment
     }
     public enum UserType
     {
@@ -39,5 +39,9 @@
     public enum StaffType
     {
         Trainer, Receptionist, Cleaner
+    }
+    public enum WorkoutDay
+    {
+        Sunday, Monday, Tuesday, Wednesday, Thursday, Friday, Saturday
     }
 }

@@ -129,7 +129,7 @@ namespace FitnessStudioBackend.Controllers
         }
 
         [HttpGet]
-        [Route("DeleteSupportTypeFromSupportTypeID")]
+        [Route("DeleteSupportType")]
         public async Task<ResponseModel> DeleteSupportType(int supportTypeId)
         {
             var res = new ResponseModel();

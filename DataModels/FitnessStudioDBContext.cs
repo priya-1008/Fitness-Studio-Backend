@@ -12,6 +12,10 @@ namespace DataModels
         public DbSet<GymMemberShipMaster> GymMemberShipMasters { get; set; }
         public DbSet<GymStudioMaster> GymStudioMasters { get; set; }
         public DbSet<GymSubscriptionMaster> GymSubscriptionMasters { get; set; }
+        public DbSet<GymWorkoutDetailsMaster> GymWorkoutDetailsMasters { get; set; }
+        public DbSet<GymWorkoutMappingMaster> GymWorkoutMappingMasters { get; set; }
+        public DbSet<GymWorkoutMaster> GymWorkoutMasters { get; set; }
+        public DbSet<GymWorkoutTypeMaster> GymWorkoutTypeMasters { get; set; }
         public DbSet<NotificationMaster> NotificationMasters { get; set; }
         public DbSet<StaffMaster> StaffMasters { get; set; }
         public DbSet<StaffRoleAccessMaster> StaffRoleAccessMasters { get; set; }

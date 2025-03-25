@@ -92,7 +92,7 @@ namespace FitnessStudioBackend.Migrations
                     b.Property<DateTime>("PurchaseDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("TotalWarrenty")
+                    b.Property<string>("TotalWarranty")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
@@ -232,7 +232,6 @@ namespace FitnessStudioBackend.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("MembershipDescription")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("MembershipTitle")
@@ -388,6 +387,143 @@ namespace FitnessStudioBackend.Migrations
                     b.HasKey("GymSubscriptionID");
 
                     b.ToTable("GymSubscriptionMasters");
+                });
+
+            modelBuilder.Entity("DataModels.DBModels.GymWorkoutDetailsMaster", b =>
+                {
+                    b.Property<int>("GymWorkoutDetailsID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("GymWorkoutDetailsID"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ExcerciseName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("GymWorkoutID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Reps")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Weight")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("GymWorkoutDetailsID");
+
+                    b.ToTable("GymWorkoutDetailsMasters");
+                });
+
+            modelBuilder.Entity("DataModels.DBModels.GymWorkoutMappingMaster", b =>
+                {
+                    b.Property<int>("GymWorkoutMappingID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("GymWorkoutMappingID"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GymWorkoutID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserID")
+                        .HasColumnType("int");
+
+                    b.HasKey("GymWorkoutMappingID");
+
+                    b.ToTable("GymWorkoutMappingMasters");
+                });
+
+            modelBuilder.Entity("DataModels.DBModels.GymWorkoutMaster", b =>
+                {
+                    b.Property<int>("GymWorkoutID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("GymWorkoutID"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GymID")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GymWorkoutTypeID")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("WorkoutDay")
+                        .HasColumnType("int");
+
+                    b.HasKey("GymWorkoutID");
+
+                    b.ToTable("GymWorkoutMasters");
+                });
+
+            modelBuilder.Entity("DataModels.DBModels.GymWorkoutTypeMaster", b =>
+                {
+                    b.Property<int>("GymWorkoutTypeID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("GymWorkoutTypeID"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CreatedBy")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GymID")
+                        .HasColumnType("int");
+
+                    b.Property<string>("GymWorkoutType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UpdatedBy")
+                        .HasColumnType("int");
+
+                    b.HasKey("GymWorkoutTypeID");
+
+                    b.ToTable("GymWorkoutTypeMasters");
                 });
 
             modelBuilder.Entity("DataModels.DBModels.NotificationMaster", b =>
