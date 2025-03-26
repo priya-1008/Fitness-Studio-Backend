@@ -31,8 +31,8 @@ namespace FitnessStudioBackend.Controllers
                 if (supports.Count != 0)
                 {
                     res.Status = true;
-                    res.Message = "Support  Fetched Successfully";
-                    res.Data = new object();
+                    res.Message = "Support Fetched Successfully";
+                    res.Data = supports;
                 }
                 else
                 {
@@ -60,7 +60,7 @@ namespace FitnessStudioBackend.Controllers
                 {
                     var user = await _context.UserMasters.AnyAsync(x => x.UserID == inputModel.UserID);
                     var gym = await _context.GymStudioMasters.AnyAsync(x => x.GymID == inputModel.GymID);
-                    if(user && gym)
+                    if (user && gym)
                     {
                         var supportAttachment = await Common.UploadMediaWithName(inputModel.SupportAttachment, FileType.SupportAttachment, inputModel.SupportTitle.Trim());
 
@@ -104,6 +104,7 @@ namespace FitnessStudioBackend.Controllers
             }
             return res;
         }
+        
         [HttpPost]
         [Route("UpdateSupportDetails")]
         public async Task<ResponseModel> UpdateSupportDetails(UpdateSupportInputModel inputModel)
@@ -111,7 +112,7 @@ namespace FitnessStudioBackend.Controllers
             var res = new ResponseModel();
             try
             {
-                if(inputModel != null)
+                if (inputModel != null)
                 {
                     var support = await _context.SupportMasters.FirstOrDefaultAsync(x => x.SupportID == inputModel.SupportID);
                     if (support != null)
@@ -120,14 +121,14 @@ namespace FitnessStudioBackend.Controllers
                         support.UserID = inputModel.UserID;
                         support.SupportTitle = inputModel.SupportTitle;
                         support.SupportDescription = inputModel.SupportDescription;
-                        support.SupportAttachment   = inputModel.SupportAttachment;
+                        support.SupportAttachment = inputModel.SupportAttachment;
                         support.SupportStatus = inputModel.SupportStatus;
                         support.SupportAttachmentType = inputModel.SupportAttachmentType;
 
                         _context.SupportMasters.Update(support);
                         _context.SaveChanges();
 
-                        res.Status=true;
+                        res.Status = true;
                         res.Data = new object();
                         res.Message = "Support Details Updated Successfully.";
                     }
@@ -152,6 +153,7 @@ namespace FitnessStudioBackend.Controllers
             }
             return res;
         }
+        
         [HttpGet]
         [Route("DeleteSupportsDetails/")]
         public async Task<ResponseModel> DeleteSupportsDetails(int supportId)

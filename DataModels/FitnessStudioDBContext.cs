@@ -6,6 +6,10 @@ namespace DataModels
     public class FitnessStudioDBContext(DbContextOptions<FitnessStudioDBContext> options) : DbContext(options)
     {
         public DbSet<AuthOTPMaster> AuthOTPMasters { get; set; }
+        public DbSet<DietDayMaster> DietDayMasters { get; set; }
+        public DbSet<DietDetailsMaster> DietDetailsMasters { get; set; }
+        public DbSet<DietMaster> DietMasters { get; set; }
+        public DbSet<DietUserMappingMaster> DietUserMappingMasters { get; set; }
         public DbSet<GymAccessMaster> GymAccessMasters { get; set; }
         public DbSet<GymAttendanceMaster> GymAttendanceMasters { get; set; }
         public DbSet<GymMembershipMappingMaster> GymMembershipMappingMasters { get; set; }
