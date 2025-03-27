@@ -17,4 +17,12 @@ namespace DataModels.IOModels
         public NotificationType NotificationType { get; set; }
         public NotificationSendType NotificationSendType { get; set; }
     }
+    public class FetchNotificationResponseModel
+    {
+        public int UserID { get; set; }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string PhoneNo { get; set; }
+        public string Email { get; set; }
+    }
 }

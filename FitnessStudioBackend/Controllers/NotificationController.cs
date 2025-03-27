@@ -1,4 +1,5 @@
-﻿using DataModels;
+﻿using System.Linq;
+using DataModels;
 using DataModels.DBModels;
 using DataModels.IOModels;
 using Microsoft.AspNetCore.Authorization;
@@ -29,6 +30,8 @@ namespace FitnessStudioBackend.Controllers
             try
             {
                 var notification = await _context.NotificationMasters.ToListAsync();
+
+
                 if (notification.Count() != 0)
                 {
                     res.Status = true;
@@ -49,6 +52,37 @@ namespace FitnessStudioBackend.Controllers
             }
             return res;
         }
+
+        [HttpGet]
+        [Route("GetUserDetails")]
+        public async Task<ResponseModel> GetUserDetails(UserType userType)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var user = await _context.UserMasters.Where(x => x.UserType == userType).ToListAsync();
+
+                if (user.Count() != 0)
+                {
+                    res.Status = true;
+                    res.Message = "User Details Fetched Successfully";
+                    res.Data = user;
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "Details Not Found!";
+                    res.Status = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Status = false;
+                res.Message = ex.Message;
+            }
+            return res;
+        }
+
         [HttpPost]
         [Route("AddNotificationDetails")]
         public async Task<ResponseModel> AddNotificationDetails(AddNotificationInputModel inputModel)
