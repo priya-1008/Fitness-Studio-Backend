@@ -88,10 +88,10 @@ namespace FitnessStudioBackend.Controllers
             var res = new ResponseModel();
             try
             {
-                var Subscriptions = await _context.SubscriptionMasters.ToListAsync();
-                if (Subscriptions.Count() != 0)
+                var subscriptions = await _context.SubscriptionMasters.ToListAsync();
+                if (subscriptions.Count() != 0)
                 {
-                    res.Data = Subscriptions;
+                    res.Data = subscriptions;
                     res.Message = "Subscriptions Fetched Successfully";
                     res.Status = true;
                 }

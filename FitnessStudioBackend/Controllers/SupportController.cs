@@ -27,7 +27,26 @@ namespace FitnessStudioBackend.Controllers
             var res = new ResponseModel();
             try
             {
-                var supports = await _context.SupportMasters.ToListAsync();
+                //var supports = await _context.SupportMasters.ToListAsync();
+
+                var supports = await (from sup in _context.SupportMasters
+                                      join users in _context.UserMasters
+                                      on sup.UserID equals users.UserID
+                                      join supType in _context.SupportTypeMasters
+                                      on sup.SupportTypeID equals supType.SupportTypeID
+                                      select new FetchSupportResponseModel()
+                                      {
+                                          UserID = users.UserID,
+                                          FirstName = users.FirstName,
+                                          LastName = users.LastName,
+                                          SupportTypeID = supType.SupportTypeID,
+                                          SupportType = supType.SupportType,
+                                          SupportStatus = sup.SupportStatus,
+                                          SupportTitle = sup.SupportTitle,
+                                          SupportDescription = sup.SupportDescription,
+                                          SupportAttachmentType = sup.SupportAttachmentType
+                                      }).ToListAsync();
+
                 if (supports.Count != 0)
                 {
                     res.Status = true;

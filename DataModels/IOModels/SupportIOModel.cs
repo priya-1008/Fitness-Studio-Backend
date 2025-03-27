@@ -30,4 +30,17 @@ namespace DataModels.IOModels
         public SupportStatus SupportStatus { get; set; }
         public SupportAttachmentType SupportAttachmentType { get; set; }
     }
+    public class FetchSupportResponseModel
+    {
+        public int SupportID { get; set; }
+        public int SupportTypeID { get; set; }
+        public string SupportType { get; set; }
+        public int UserID { get; set; }
+        public string FirstName { get; set; }
+        public string LastName { get; set; }
+        public string SupportTitle { get; set; } = string.Empty;
+        public string SupportDescription { get; set; } = string.Empty;
+        public SupportAttachmentType SupportAttachmentType { get; set; }
+        public SupportStatus SupportStatus { get; set; }
+    }
 }
