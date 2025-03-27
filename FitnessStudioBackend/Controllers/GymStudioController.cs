@@ -103,7 +103,34 @@ namespace FitnessStudioBackend.Controllers
             var response = new ResponseModel();
             try
             {
-                var gym = await _context.GymStudioMasters.ToListAsync();
+                // var gym = await _context.GymStudioMasters.ToListAsync();
+                var gym = await (from gymdata in _context.GymStudioMasters
+                                 join user in _context.UserMasters
+                                 on gymdata.UserID equals user.UserID
+                                 join gymsubscription in _context.GymSubscriptionMasters
+                                 on gymdata.GymID equals gymsubscription.GymID
+                                 join subscriptiondata in _context.SubscriptionMasters
+                                 on gymsubscription.GymSubscriptionID equals subscriptiondata.SubscriptionID
+                                 select new FetchGymStudioListResponseModel()
+                                 {
+                                     Email = user.Email,
+                                     FirstName = user.FirstName,
+                                     GymAddress = gymdata.GymAddress,
+                                     GymContactNo = gymdata.GymContactNo,
+                                     GymEmail = gymdata.GymEmail,
+                                     GymLogo = gymdata.GymLogo,
+                                     GymID = gymdata.GymID,
+                                     GymName = gymdata.GymName,
+                                     IsActive = gymdata.IsActive,
+                                     LastName = user.LastName,
+                                     PhoneNo = user.PhoneNo,
+                                     PricePaid = gymsubscription.PricePaid,
+                                     SubscriptionEndDate = gymsubscription.SubscriptionEndDate,
+                                     SubscriptionID = subscriptiondata.SubscriptionID,
+                                     SubscriptionStartDate = gymsubscription.SubscriptionStartDate,
+                                     SubscriptionTitle = subscriptiondata.SubscriptionTitle,
+                                     UserID = user.UserID
+                                 }).ToListAsync();
                 if (gym.Count() != 0)
                 {
                     response.Status = true;
@@ -113,7 +140,7 @@ namespace FitnessStudioBackend.Controllers
                 else
                 {
                     response.Status = false;
-                    response.Data = new List<GymStudioMaster>();
+                    response.Data = new List<FetchGymStudioListResponseModel>();
                     response.Message = "No Gyms Data Found";
                 }
             }

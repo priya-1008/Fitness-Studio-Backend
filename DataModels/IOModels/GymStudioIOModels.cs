@@ -76,4 +76,24 @@ namespace DataModels.IOModels
         public string Password { get; set; } = string.Empty;
         public StaffType StaffType { get; set; }
     }
+    public class FetchGymStudioListResponseModel
+    {
+        public int UserID { get; set; }
+        public string FirstName { get; set; } = string.Empty;
+        public string LastName { get; set; } = string.Empty;
+        public string PhoneNo { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string GymName { get; set; } = string.Empty;
+        public string GymContactNo { get; set; } = string.Empty;
+        public string GymEmail { get; set; } = string.Empty;
+        public string GymLogo { get; set; } = string.Empty;
+        public string GymAddress { get; set; } = string.Empty;
+        public bool IsActive { get; set; }
+        public int GymID { get; set; }
+        public int SubscriptionID { get; set; }
+        public double PricePaid { get; set; }
+        public DateTime SubscriptionStartDate { get; set; }
+        public DateTime SubscriptionEndDate { get; set; }
+        public string SubscriptionTitle { get; set; } = string.Empty;
+    }
 }
