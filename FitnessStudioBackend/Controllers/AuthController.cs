@@ -344,8 +344,17 @@ namespace FitnessStudioBackend.Controllers
                     InputModel.Password = password;
                     if (userdata.PhoneNo == InputModel.PhoneNo && userdata.Password == InputModel.Password)
                     {
-                        var loginResponseData = JsonConvert.DeserializeObject<SignupResponseModel>(JsonConvert.SerializeObject(userdata));
+                        var loginResponseData = JsonConvert.DeserializeObject<AdminLoginResponseModel>(JsonConvert.SerializeObject(userdata));
                         loginResponseData!.Token = Common.GetToken(loginResponseData.UserID);
+                        var gymdata = await _context.GymStudioMasters.FirstOrDefaultAsync(x => x.UserID == loginResponseData.UserID);
+                        if (gymdata != null)
+                        {
+                            loginResponseData.GymDetails = gymdata;
+                        }
+                        else
+                        {
+                            loginResponseData.GymDetails = new GymStudioMaster();
+                        }
 
                         res.Status = true;
                         res.Message = "Login successful!";
