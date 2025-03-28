@@ -19,7 +19,56 @@ namespace FitnessStudioBackend.Controllers
         {
             this._context = context;
         }
+        [HttpGet]
+        [Route("GetMaintenanceHistoryByEquipment")]
+            
+        public async Task<ResponseModel> GetMaintenanceHistoryByEquipment(int EquipmentId)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var equipment1 = await _context.EquipmentDetailsMasters.AnyAsync(x => x.EquipmentID == EquipmentId);
+                if (equipment1)
+                {
+                    var maintainHistory = await (from equipment in _context.EquipmentDetailsMasters
+                                                 join maintenance in _context.MaintenanceMasters
+                                                 on equipment.EquipmentID equals maintenance.EquipmentID into maintenacelist
+                                                 select new MaintenanceHistoryResponseModel
+                                                 {
+                                                     EquipmentName = equipment.EquipmentName,
+                                                     PurchaseDate = equipment.PurchaseDate,
+                                                     EquipmentPrice = equipment.EquipmentPrice,
+                                                     Maintenancedata = maintenacelist.ToList()
+                                                 }).FirstOrDefaultAsync();
 
+
+                    if (maintainHistory != null)
+                    {
+                        res.Status = true;
+                        res.Message = "Maintenance Details Fetched Successfully";
+                        res.Data = maintainHistory;
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Message = "Maintenance Details Not Found!";
+                        res.Status = false;
+                    }
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "Equipment ID Not Fetch Successfully";
+                    res.Status = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Status = false;
+                res.Message = ex.Message;
+            }
+            return res;
+        }
         [HttpGet]
         [Route("GetAllMaintenanceDetails")]
         public async Task<ResponseModel> GetAllMaintenanceDetails()
@@ -142,7 +191,7 @@ namespace FitnessStudioBackend.Controllers
             return res;
         }
         [HttpGet]
-        [Route("DeleteMaintenanceDetails/")]
+        [Route("DeleteMaintenanceDetails")]
         public async Task<ResponseModel> DeleteMaintenanceDetails(int maintenanceID)
         {
             var res = new ResponseModel();

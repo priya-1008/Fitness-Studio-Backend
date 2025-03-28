@@ -1,4 +1,5 @@
-﻿using System;
+﻿using DataModels.DBModels;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -22,11 +23,10 @@ namespace DataModels.IOModels
     }
     public class MaintenanceHistoryResponseModel
     {
-        public string Description { get; set; }
-        public double PaidPrice { get; set; }
         public int EquipmentID { get; set; }
         public string EquipmentName { get; set; } = string.Empty;
         public DateTime PurchaseDate { get; set; }
-
+        public double EquipmentPrice { get; set; }
+        public List<EquipmentMaintenanceMaster>Maintenancedata { get; set; }= new List<EquipmentMaintenanceMaster>();
     }
 }
