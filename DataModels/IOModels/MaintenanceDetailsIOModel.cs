@@ -20,4 +20,13 @@ namespace DataModels.IOModels
         public double PaidPrice { get; set; }
         public int EquipmentID { get; set; }
     }
+    public class MaintenanceHistoryResponseModel
+    {
+        public string Description { get; set; }
+        public double PaidPrice { get; set; }
+        public int EquipmentID { get; set; }
+        public string EquipmentName { get; set; } = string.Empty;
+        public DateTime PurchaseDate { get; set; }
+
+    }
 }

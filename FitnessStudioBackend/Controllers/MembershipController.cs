@@ -115,6 +115,7 @@ namespace FitnessStudioBackend.Controllers
                             membership.MembershipTitle = InputModel.MembershipTitle;
                             membership.MembershipDescription = InputModel.MembershipDescription;
                             membership.Price = InputModel.Price;
+                            membership.Duration = InputModel.Duration;
 
                             _context.GymMemberShipMasters.Update(membership);
                             _context.SaveChanges();

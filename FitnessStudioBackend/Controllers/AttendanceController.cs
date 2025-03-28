@@ -52,7 +52,7 @@ namespace FitnessStudioBackend.Controllers
         }
 
         [HttpGet]
-        [Route("GetAttendanceBySelectedDate/")]
+        [Route("GetAttendanceBySelectedDate")]
         public async Task<ResponseModel> GetAttendanceBySelectedDate(DateTime SelectedDate)
         {
             var response = new ResponseModel();
