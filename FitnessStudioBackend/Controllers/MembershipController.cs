@@ -1,6 +1,7 @@
 ﻿using DataModels;
 using DataModels.DBModels;
 using DataModels.IOModels;
+using FitnessStudioBackend.CodeHelpers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -48,7 +49,6 @@ namespace FitnessStudioBackend.Controllers
             }
             return response;
         }
-
         [HttpPost("AddMembershipDetails")]
         public async Task<ResponseModel> AddMembershipDetails(AddMembershipInputModel InputModel)
         {

@@ -29,4 +29,14 @@ namespace DataModels.IOModels
         public DateTime MembershipEndDate { get; set; }
         public DateTime PricePaidDate { get; set; }
     }
+    public class MembershipMappingResponseModel
+    {
+        public string FirstName { get; set; } = string.Empty;
+        public string LastName { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string PhoneNo { get; set; } = string.Empty;
+        public DateTime MembershipStartDate { get; set; }
+        public DateTime MembershipEndDate { get; set; }
+
+    }
 }

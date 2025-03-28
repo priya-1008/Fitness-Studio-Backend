@@ -27,7 +27,19 @@ namespace FitnessStudioBackend.Controllers
             var response = new ResponseModel();
             try
             {
-                var membership = await _context.GymMembershipMappingMasters.ToListAsync();
+                //var membership = await _context.GymMembershipMappingMasters.ToListAsync();
+                var membership = await ( from user in _context.UserMasters
+                                         join membershipmapping in _context.GymMembershipMappingMasters
+                                         on user.UserID equals membershipmapping.UserID
+                                         select new MembershipMappingResponseModel
+                                         {
+                                           FirstName = user.FirstName,
+                                           LastName = user.LastName,
+                                           Email = user.Email,
+                                           PhoneNo = user.PhoneNo,
+                                           MembershipStartDate = membershipmapping.MembershipStartDate,
+                                           MembershipEndDate = membershipmapping.MembershipEndDate
+                                         }).ToListAsync();
                 if (membership.Count() != 0)
                 {
                     response.Status = true;
