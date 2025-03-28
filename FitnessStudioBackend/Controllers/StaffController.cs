@@ -28,17 +28,58 @@ namespace FitnessStudioBackend.Controllers
             var res = new ResponseModel();
             try
             {
-                //var staff = await _context.StaffMasters.ToListAsync();
-                //if (staff.Count() != 0)
-                //{
-                //    res.Status = true;
-                //    res.Message = "Staff Details Fetched Successfully";
-                //    res.Data = staff;
-                //}
                 var staff = await _context.StaffMasters.ToListAsync();
-                if(staff.Count() != 0)
+                if (staff.Count() != 0)
                 {
+                    res.Status = true;
+                    res.Message = "Staff Details Fetched Successfully";
+                    res.Data = staff;
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "Staff Details Not Found!";
+                    res.Status = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Status = false;
+                res.Message = ex.Message;
+            }
+            return res;
+        }
 
+        [HttpGet]
+        [Route("GetStaffDetails")]
+        public async Task<ResponseModel> GetStaffDetails()
+        {
+            var res = new ResponseModel();
+            try
+            {
+                //var staff = await _context.UserMasters.Where(x => x.UserType == UserType.GymStaff).ToListAsync();
+                var staff = await (from gymStaff in _context.UserMasters
+                                   join staffs in _context.StaffMasters
+                                   on gymStaff.UserID equals staffs.UserID
+                                   join gymData in _context.GymStudioMasters
+                                   on staffs.GymID equals gymData.GymID
+                                   select new FetchStaffResponseModel()
+                                   {
+                                       UserID = gymStaff.UserID,
+                                       StaffID = staffs.StaffID,
+                                       GymID = gymData.GymID,
+                                       FirstName = gymStaff.FirstName,
+                                       LastName = gymStaff.LastName,
+                                       PhoneNo = gymStaff.PhoneNo,
+                                       Email = gymStaff.Email,
+                                       StaffType = staffs.StaffType,
+                                       Password = gymStaff.Password
+                                   }).ToListAsync();
+                if (staff.Count() != 0)
+                {
+                    res.Status = true;
+                    res.Message = "Staff Details Fetched Successfully";
+                    res.Data = staff;
                 }
                 else
                 {

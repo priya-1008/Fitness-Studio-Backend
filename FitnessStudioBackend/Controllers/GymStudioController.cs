@@ -47,6 +47,7 @@ namespace FitnessStudioBackend.Controllers
                             LastName = InputModel.LastName,
                             Password = CryptoHelper.EncyptData(InputModel.Password),
                             PhoneNo = InputModel.PhoneNo,
+                            Email = InputModel.Email,
                             UserType = UserType.Member,
                             CreatedBy = InputModel.UserID,
                             CreatedAt = DateTime.Now

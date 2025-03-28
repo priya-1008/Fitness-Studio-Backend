@@ -185,5 +185,96 @@ namespace FitnessStudioBackend.Controllers
             }
             return res;
         }
+        [HttpGet]
+        [Route("GetMemberDetails/")]
+        public async Task<ResponseModel> GetMemberDetails()
+        {
+            var response = new ResponseModel();
+            try
+            {
+                var member = await (from user in _context.UserMasters
+                                    join members in _context.GymMembershipMappingMasters
+                                    on user.UserID equals members.UserID
+                                    join membership in _context.GymMemberShipMasters
+                                    on members.GymMembershipID equals membership.GymMembershipID
+                                    select new FetchMemberDetailsResponseModel()
+                                    {
+                                        FirstName = user.FirstName,
+                                        LastName = user.LastName,
+                                        PhoneNo = user.PhoneNo,
+                                        Email = user.Email,
+                                        Price = membership.Price,
+                                        GymMembershipID = membership.GymMembershipID,
+                                        GymMembershipMappingID = members.GymMembershipMappingID
+                                    }).ToListAsync();
+                if (member.Count() != 0)
+                {
+                    response.Status = true;
+                    response.Message = "Membership Details Fetched Successfully";
+                    response.Data = member;
+                }
+                else
+                {
+                    response.Status = false;
+                    response.Data = new object();
+                    response.Message = "No Gyms Data Found";
+                }
+            }
+            catch (Exception)
+            {
+
+            }
+            return response;
+        }
+
+        //[HttpGet]
+        //[Route("GetPreviousMembershipByUser")]
+        //public async Task<ResponseModel> GetPreviousMembershipByUser(int UserID)
+        //{
+        //    var res = new ResponseModel();
+        //    try
+        //    {
+        //        var users = await _context.UserMasters.AnyAsync(x => x.UserID == UserID);
+        //        if (users)
+        //        {
+        //            var perviousMembership = await (from user in _context.UserMasters
+        //                                         join membership in _context.GymMembershipMappingMasters
+        //                                         on user.UserID equals membership.UserID into membershipList
+        //                                         select new MaintenanceHistoryResponseModel
+        //                                         {
+        //                                             EquipmentName = equipment.EquipmentName,
+        //                                             PurchaseDate = equipment.PurchaseDate,
+        //                                             EquipmentPrice = equipment.EquipmentPrice,
+        //                                             Maintenancedata = membershipList.ToList()
+        //                                         }).FirstOrDefaultAsync();
+
+
+        //            if (perviousMembership != null)
+        //            {
+        //                res.Status = true;
+        //                res.Message = "Previous Membership Details Fetched Successfully";
+        //                res.Data = perviousMembership;
+        //            }
+        //            else
+        //            {
+        //                res.Data = new object();
+        //                res.Message = "Maintenance Details Not Found!";
+        //                res.Status = false;
+        //            }
+        //        }
+        //        else
+        //        {
+        //            res.Data = new object();
+        //            res.Message = "Equipment ID Not Fetch Successfully";
+        //            res.Status = false;
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        res.Status = false;
+        //        res.Message = ex.Message;
+        //    }
+        //    return res;
+        //}
     }
 }
