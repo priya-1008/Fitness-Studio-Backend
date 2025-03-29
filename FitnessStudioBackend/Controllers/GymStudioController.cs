@@ -41,6 +41,14 @@ namespace FitnessStudioBackend.Controllers
                             res.Data = new object();
                             return res;
                         }
+                        var membership = await _context.GymMemberShipMasters.FirstOrDefaultAsync(x => x.GymMembershipID == InputModel.GymMembershipID);
+                        if (membership == null)
+                        {
+                            res.Status = false;
+                            res.Message = "Invalid Membership Type Selected";
+                            res.Data = new object();
+                            return res;
+                        }
                         var newMember = new UserMaster()
                         {
                             FirstName = InputModel.FirstName,
@@ -62,7 +70,7 @@ namespace FitnessStudioBackend.Controllers
                             {
                                 UserID = newMember.UserID,
                                 MembershipStartDate = InputModel.MembershipStartDate,
-                                MembershipEndDate = InputModel.MembershipEndDate,
+                                MembershipEndDate = InputModel.MembershipStartDate.AddMonths(membership.Duration),
                                 PricePaid = InputModel.PricePaid,
                                 PricePaidDate = InputModel.PricePaidDate,
                                 GymID = InputModel.GymID,

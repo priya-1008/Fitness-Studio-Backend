@@ -41,7 +41,6 @@ namespace DataModels.IOModels
         public int GymMembershipID { get; set; }
         public double PricePaid { get; set; }
         public DateTime MembershipStartDate { get; set; }
-        public DateTime MembershipEndDate { get; set; }
         public DateTime PricePaidDate { get; set; }
     }
     public class AddStaffMemberInputModel
