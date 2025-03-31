@@ -168,7 +168,7 @@ namespace FitnessStudioBackend.Controllers
                 //var user = await _context.UserMasters
                 //.FromSqlInterpolated($@"EXEC SuperAdminLogin 
                 //@PhoneNo = {InputModel.PhoneNo}, 
-                //@Password = {CryptoHelper.EncyptData(InputModel.Password)}").ToListAsync();
+                //@Password = {CryptoHelper.EncryptData(InputModel.Password)}").ToListAsync();
 
                 var userdata = await _context.UserMasters.FirstOrDefaultAsync(x => x.PhoneNo == InputModel.PhoneNo && x.UserType == UserType.SuperAdmin);
                 if (userdata != null)
@@ -526,23 +526,33 @@ namespace FitnessStudioBackend.Controllers
                 {
                     var datetime = DateTime.Now;
                     var otp = Common.GetRandomNumber(4);
-                    var sendotp = await _context.AuthOTPMasters
-                    .FromSqlInterpolated($@"EXEC SendOTP 
-                    @PhoneNo = {InputModel.PhoneNo}, 
-                    @OTP = {otp}, 
-                    @IsValidTill = {DateTime.Now.AddMinutes(30)}, 
-                    @CreatedAt = {DateTime.Now}")
-                    .ToListAsync();
-                    if (sendotp.Count() != 0)
-                    {
-                        var otpdata = sendotp.First();
-                        var message = "";
 
-                        //if (sendmail)
-                        //{
-                        res.Data = otpdata;
+                    //var sendotp = await _context.AuthOTPMasters.FromSqlInterpolated($@"EXEC SendOTP 
+                    //@PhoneNo = {InputModel.PhoneNo}, 
+                    //@OTP = {otp}, 
+                    //@IsValidTill = {DateTime.Now.AddMinutes(30)}, 
+                    //@CreatedAt = {DateTime.Now}")
+                    //.ToListAsync();
+
+                    var sendotp = new AuthOTPMaster()
+                    {
+                        PhoneNo = InputModel.PhoneNo,
+                        OTP = otp,
+                        IsValidTill = DateTime.Now.AddMinutes(30),
+                        CreatedAt = datetime
+                    };
+                    await _context.AuthOTPMasters.AddAsync(sendotp);
+                    await _context.SaveChangesAsync();
+                    if (sendotp != null)
+                    {
+                        res.Data = sendotp;
                         res.Message = "OTP Sent Successfully";
                         res.Status = true;
+
+                        //var otpdata = sendotp.First();
+                        //var message = "";
+                        //if (sendmail)
+                        //{
                         // }
                         // else
                         // {
@@ -561,7 +571,7 @@ namespace FitnessStudioBackend.Controllers
                 else
                 {
                     res.Data = new object();
-                    res.Message = "This Email Doesn't Exists as User";
+                    res.Message = "This Number Doesn't Exists as User";
                     res.Status = false;
                 }
             }
@@ -588,13 +598,20 @@ namespace FitnessStudioBackend.Controllers
                     return res;
                 }
                 var datetime = DateTime.Now;
-                var verifyotp = await _context.Database.
-                ExecuteSqlInterpolatedAsync($@"EXEC VerifyOTP 
-                    @AuthOTPID = {InputModel.AuthOTPID}, 
-                    @OTP = {InputModel.OTP}, 
-                    @IsValidTill = {DateTime.Now}");
-                if (verifyotp != 0)
+                //var verifyotp = await _context.Database.
+                //ExecuteSqlInterpolatedAsync($@"EXEC VerifyOTP 
+                //    @AuthOTPID = {InputModel.AuthOTPID}, 
+                //    @OTP = {InputModel.OTP}, 
+                //    @IsValidTill = {DateTime.Now}");
+
+                var verifyotp = await _context.AuthOTPMasters.FirstOrDefaultAsync(x => x.AuthOTPID == InputModel.AuthOTPID && x.IsUsed == false
+                && x.IsValidTill > DateTime.Now && x.OTP == InputModel.OTP);
+                if (verifyotp != null)
                 {
+                    verifyotp.IsUsed = true;
+                    _context.AuthOTPMasters.Update(verifyotp);
+                    await _context.SaveChangesAsync();
+
                     res.Data = new object();
                     res.Message = "OTP Verification Done Successfully";
                     res.Status = true;
@@ -608,7 +625,7 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception)
             {
-                res.Message = "An Error Occured While Verifying OTP";
+                res.Message = "An Error Occurred While Verifying OTP";
                 res.Status = false;
             }
             return res;
@@ -629,13 +646,18 @@ namespace FitnessStudioBackend.Controllers
                     return res;
                 }
                 var password = CryptoHelper.EncyptData(InputModel.Password);
-                var changepassword = await _context.UserMasters
-                .FromSqlInterpolated($@"EXEC UpdatePassword 
-                @PhoneNo = {InputModel.PhoneNo}, 
-                @Password = {password}")
-                .ToListAsync();
-                if (changepassword.Count() != 0)
+                //var changepassword = await _context.UserMasters
+                //.FromSqlInterpolated($@"EXEC UpdatePassword 
+                //@PhoneNo = {InputModel.PhoneNo}, 
+                //@Password = {password}")
+                //.ToListAsync();
+                var changePassword = _context.UserMasters.FirstOrDefault(x => x.PhoneNo.ToLower() == InputModel.PhoneNo.Trim().ToLower());
+                if (changePassword != null)
                 {
+                    changePassword.Password = CryptoHelper.EncyptData(InputModel.Password);
+                    _context.UserMasters.Update(changePassword);
+                    await _context.SaveChangesAsync();
+                   
                     res.Data = new object();
                     res.Message = "Password Changed Successfully";
                     res.Status = true;
@@ -649,7 +671,7 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception)
             {
-                res.Message = "An Error Occured While Changing Password";
+                res.Message = "An Error Occurred While Changing Password";
                 res.Status = false;
             }
             return res;
