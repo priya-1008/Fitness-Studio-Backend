@@ -40,7 +40,9 @@ namespace DataModels.IOModels
         public string LastName { get; set; }
         public string SupportTitle { get; set; } = string.Empty;
         public string SupportDescription { get; set; } = string.Empty;
+        public string SupportAttachment { get; set; } = string.Empty;
         public SupportAttachmentType SupportAttachmentType { get; set; }
         public SupportStatus SupportStatus { get; set; }
+        public DateTime SupportDate { get; set; }
     }
 }

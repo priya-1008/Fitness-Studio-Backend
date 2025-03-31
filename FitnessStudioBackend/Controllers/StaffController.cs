@@ -21,34 +21,34 @@ namespace FitnessStudioBackend.Controllers
             this._context = context;
         }
 
-        [HttpGet]
-        [Route("GetAllStaffDetails")]
-        public async Task<ResponseModel> GetAllStaffDetails()
-        {
-            var res = new ResponseModel();
-            try
-            {
-                var staff = await _context.StaffMasters.ToListAsync();
-                if (staff.Count() != 0)
-                {
-                    res.Status = true;
-                    res.Message = "Staff Details Fetched Successfully";
-                    res.Data = staff;
-                }
-                else
-                {
-                    res.Data = new object();
-                    res.Message = "Staff Details Not Found!";
-                    res.Status = false;
-                }
-            }
-            catch (Exception ex)
-            {
-                res.Status = false;
-                res.Message = ex.Message;
-            }
-            return res;
-        }
+        //[HttpGet]
+        //[Route("GetAllStaffDetails")]
+        //public async Task<ResponseModel> GetAllStaffDetails()
+        //{
+        //    var res = new ResponseModel();
+        //    try
+        //    {
+        //        var staff = await _context.StaffMasters.ToListAsync();
+        //        if (staff.Count() != 0)
+        //        {
+        //            res.Status = true;
+        //            res.Message = "Staff Details Fetched Successfully";
+        //            res.Data = staff;
+        //        }
+        //        else
+        //        {
+        //            res.Data = new object();
+        //            res.Message = "Staff Details Not Found!";
+        //            res.Status = false;
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        res.Status = false;
+        //        res.Message = ex.Message;
+        //    }
+        //    return res;
+        //}
 
         [HttpGet]
         [Route("GetStaffDetails")]

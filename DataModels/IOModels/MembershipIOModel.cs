@@ -37,10 +37,14 @@ namespace DataModels.IOModels
     }
     public class PreviousMembershipResponseModel
     {
+        public string FirstName { get; set; } = string.Empty;
+        public string LastName { get; set; } = string.Empty;
+        public string PhoneNo { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
         public DateTime MembershipStartDate { get; set; }
         public DateTime MembershipEndDate { get; set; }
         public int Duration { get; set; }
         public double Price { get; set; }
-        public List<UserMaster> userData { get; set; } = new List<UserMaster>();
+        //public List<UserMaster> userData { get; set; } = new List<UserMaster>();
     }
 }

@@ -199,6 +199,7 @@ namespace FitnessStudioBackend.Controllers
                                     on members.GymMembershipID equals membership.GymMembershipID
                                     select new FetchMemberDetailsResponseModel()
                                     {
+                                        GymID = members.GymID,
                                         FirstName = user.FirstName,
                                         LastName = user.LastName,
                                         PhoneNo = user.PhoneNo,
@@ -227,54 +228,61 @@ namespace FitnessStudioBackend.Controllers
             return response;
         }
 
-        //[HttpGet]
-        //[Route("GetPreviousMembershipByUser")]
-        //public async Task<ResponseModel> GetPreviousMembershipByUser(int UserID)
-        //{
-        //    var res = new ResponseModel();
-        //    try
-        //    {
-        //        var users = await _context.UserMasters.AnyAsync(x => x.UserID == UserID);
-        //        if (users)
-        //        {
-        //            var perviousMembership = await (from user in _context.UserMasters
-        //                                         join membership in _context.GymMembershipMappingMasters
-        //                                         on user.UserID equals membership.UserID into membershipList
-        //                                         select new MaintenanceHistoryResponseModel
-        //                                         {
-        //                                             EquipmentName = equipment.EquipmentName,
-        //                                             PurchaseDate = equipment.PurchaseDate,
-        //                                             EquipmentPrice = equipment.EquipmentPrice,
-        //                                             Maintenancedata = membershipList.ToList()
-        //                                         }).FirstOrDefaultAsync();
+        [HttpGet]
+        [Route("GetPreviousMembershipByUser")]
+        public async Task<ResponseModel> GetPreviousMembershipByUser(int UserID)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var users = await _context.UserMasters.AnyAsync(x => x.UserID == UserID);
+                if (users)
+                {
+                    var perviousMembership = await (from user in _context.UserMasters
+                                                    join membershipmap in _context.GymMembershipMappingMasters
+                                                    on user.UserID equals membershipmap.UserID
+                                                    join membership in _context.GymMemberShipMasters
+                                                    on membershipmap.GymMembershipID equals membership.GymMembershipID
+                                                    where user.UserID == UserID
+                                                    select new PreviousMembershipResponseModel
+                                                    {
+                                                        FirstName = user.FirstName,
+                                                        LastName = user.LastName,
+                                                        Email = user.Email,
+                                                        PhoneNo = user.PhoneNo,
+                                                        MembershipStartDate = membershipmap.MembershipStartDate,
+                                                        MembershipEndDate = membershipmap.MembershipEndDate,
+                                                        Duration = membership.Duration,
+                                                        Price = membership.Price
+                                                    }).ToListAsync();
 
 
-        //            if (perviousMembership != null)
-        //            {
-        //                res.Status = true;
-        //                res.Message = "Previous Membership Details Fetched Successfully";
-        //                res.Data = perviousMembership;
-        //            }
-        //            else
-        //            {
-        //                res.Data = new object();
-        //                res.Message = "Maintenance Details Not Found!";
-        //                res.Status = false;
-        //            }
-        //        }
-        //        else
-        //        {
-        //            res.Data = new object();
-        //            res.Message = "Equipment ID Not Fetch Successfully";
-        //            res.Status = false;
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        res.Status = false;
-        //        res.Message = ex.Message;
-        //    }
-        //    return res;
-        //}
+                    if (perviousMembership != null)
+                    {
+                        res.Status = true;
+                        res.Message = "Previous Membership Details Fetched Successfully";
+                        res.Data = perviousMembership;
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Message = "Membership Details Not Found!";
+                        res.Status = false;
+                    }
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Message = "User ID Not Fetch Successfully";
+                    res.Status = false;
+                }
+            }
+            catch (Exception ex)
+            {
+                res.Status = false;
+                res.Message = ex.Message;
+            }
+            return res;
+        }
     }
 }

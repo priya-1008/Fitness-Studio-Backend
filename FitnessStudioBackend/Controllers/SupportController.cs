@@ -44,7 +44,9 @@ namespace FitnessStudioBackend.Controllers
                                           SupportStatus = sup.SupportStatus,
                                           SupportTitle = sup.SupportTitle,
                                           SupportDescription = sup.SupportDescription,
-                                          SupportAttachmentType = sup.SupportAttachmentType
+                                          SupportAttachment = sup.SupportAttachment,
+                                          SupportAttachmentType = sup.SupportAttachmentType,
+                                          SupportDate = sup.CreatedAt
                                       }).ToListAsync();
 
                 if (supports.Count != 0)
@@ -92,7 +94,8 @@ namespace FitnessStudioBackend.Controllers
                             SupportDescription = inputModel.SupportDescription,
                             SupportAttachment = supportAttachment,
                             SupportStatus = inputModel.SupportStatus,
-                            SupportAttachmentType = inputModel.SupportAttachmentType
+                            SupportAttachmentType = inputModel.SupportAttachmentType,
+                            CreatedAt = DateTime.Now
                         };
 
                         await _context.SupportMasters.AddAsync(newSupport);
