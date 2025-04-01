@@ -204,7 +204,7 @@ namespace FitnessStudioBackend.Controllers
                     _context.SaveChanges();
 
                     res.Status = true;
-                    res.Data = staff;
+                    res.Data = new object();
                     res.Message = "Staff Details Deleted Successfully";
                 }
                 else
