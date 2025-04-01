@@ -41,6 +41,7 @@ namespace FitnessStudioBackend.Controllers
                                           LastName = users.LastName,
                                           SupportTypeID = supType.SupportTypeID,
                                           SupportType = supType.SupportType,
+                                          SupportID = sup.SupportID,
                                           SupportStatus = sup.SupportStatus,
                                           SupportTitle = sup.SupportTitle,
                                           SupportDescription = sup.SupportDescription,

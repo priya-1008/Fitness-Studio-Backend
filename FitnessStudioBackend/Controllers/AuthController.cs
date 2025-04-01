@@ -362,7 +362,7 @@ namespace FitnessStudioBackend.Controllers
                     }
                     else
                     {
-                        res.Status = true;
+                        res.Status = false;
                         res.Message = "Password Is Wrong!";
                         res.Data = new object();
                     }

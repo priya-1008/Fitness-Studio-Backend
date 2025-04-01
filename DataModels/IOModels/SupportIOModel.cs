@@ -34,10 +34,10 @@ namespace DataModels.IOModels
     {
         public int SupportID { get; set; }
         public int SupportTypeID { get; set; }
-        public string SupportType { get; set; }
+        public string SupportType { get; set; }= string.Empty;
         public int UserID { get; set; }
-        public string FirstName { get; set; }
-        public string LastName { get; set; }
+        public string FirstName { get; set; }= string.Empty;
+        public string LastName { get; set; } = string.Empty;
         public string SupportTitle { get; set; } = string.Empty;
         public string SupportDescription { get; set; } = string.Empty;
         public string SupportAttachment { get; set; } = string.Empty;

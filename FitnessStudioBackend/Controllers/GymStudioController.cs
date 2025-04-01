@@ -113,10 +113,10 @@ namespace FitnessStudioBackend.Controllers
             try
             {
                 var user = await _context.UserMasters.FirstOrDefaultAsync(x => x.UserID == userId);
-                if(user != null)
+                if (user != null)
                 {
                     var membership = await _context.GymMembershipMappingMasters.FirstOrDefaultAsync(x => x.UserID == userId);
-                    if(membership != null)
+                    if (membership != null)
                     {
                         _context.GymMembershipMappingMasters.Remove(membership);
                         await _context.SaveChangesAsync();
@@ -147,7 +147,7 @@ namespace FitnessStudioBackend.Controllers
                         res.Status = false;
                         res.Message = "No User Attendance Found";
                     }
-                   var diet = await _context.DietUserMappingMasters.FirstOrDefaultAsync(x => x.UserID == userId);
+                    var diet = await _context.DietUserMappingMasters.FirstOrDefaultAsync(x => x.UserID == userId);
                     if (diet != null)
                     {
                         _context.DietUserMappingMasters.Remove(diet);
@@ -163,8 +163,8 @@ namespace FitnessStudioBackend.Controllers
                         res.Status = false;
                         res.Message = "Diet Member Not Found";
                     }
-                    
-                   var workout = await _context.GymWorkoutMappingMasters.FirstOrDefaultAsync(x => x.UserID == userId);
+
+                    var workout = await _context.GymWorkoutMappingMasters.FirstOrDefaultAsync(x => x.UserID == userId);
                     if (workout != null)
                     {
                         _context.GymWorkoutMappingMasters.Remove(workout);
@@ -179,7 +179,7 @@ namespace FitnessStudioBackend.Controllers
                         res.Data = new object();
                         res.Status = false;
                         res.Message = "Workout Member Not Found";
-                    }      
+                    }
                     _context.UserMasters.Remove(user);
                     await _context.SaveChangesAsync();
 
@@ -194,7 +194,7 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "No User Found";
                 }
             }
-            catch(Exception)
+            catch (Exception)
             {
                 res.Status = false;
                 res.Message = "An Error Occur While Processing Request";
@@ -209,39 +209,44 @@ namespace FitnessStudioBackend.Controllers
             var response = new ResponseModel();
             try
             {
-                // var gym = await _context.GymStudioMasters.ToListAsync();
-                var gym = await (from gymdata in _context.GymStudioMasters
-                                 join user in _context.UserMasters
-                                 on gymdata.UserID equals user.UserID
-                                 join gymsubscription in _context.GymSubscriptionMasters
-                                 on gymdata.GymID equals gymsubscription.GymID
-                                 join subscriptiondata in _context.SubscriptionMasters
-                                 on gymsubscription.GymSubscriptionID equals subscriptiondata.SubscriptionID
-                                 select new FetchGymStudioListResponseModel()
-                                 {
-                                     Email = user.Email,
-                                     FirstName = user.FirstName,
-                                     GymAddress = gymdata.GymAddress,
-                                     GymContactNo = gymdata.GymContactNo,
-                                     GymEmail = gymdata.GymEmail,
-                                     GymLogo = gymdata.GymLogo,
-                                     GymID = gymdata.GymID,
-                                     GymName = gymdata.GymName,
-                                     IsActive = gymdata.IsActive,
-                                     LastName = user.LastName,
-                                     PhoneNo = user.PhoneNo,
-                                     PricePaid = gymsubscription.PricePaid,
-                                     SubscriptionEndDate = gymsubscription.SubscriptionEndDate,
-                                     SubscriptionID = subscriptiondata.SubscriptionID,
-                                     SubscriptionStartDate = gymsubscription.SubscriptionStartDate,
-                                     SubscriptionTitle = subscriptiondata.SubscriptionTitle,
-                                     UserID = user.UserID
-                                 }).ToListAsync();
-                if (gym.Count() != 0)
+                var gymList = await (from gymdata in _context.GymStudioMasters
+                                     join user in _context.UserMasters
+                                     on gymdata.UserID equals user.UserID
+                                     join gymsubscription in _context.GymSubscriptionMasters
+                                     on gymdata.GymID equals gymsubscription.GymID
+                                     join subscriptiondata in _context.SubscriptionMasters
+                                     on gymsubscription.SubscriptionID equals subscriptiondata.SubscriptionID
+                                     where gymsubscription.SubscriptionStartDate == (
+                                         _context.GymSubscriptionMasters
+                                         .Where(g => g.GymID == gymdata.GymID)
+                                         .Max(g => g.SubscriptionStartDate)
+                                     ) // Select only the latest subscription
+                                     select new FetchGymStudioListResponseModel()
+                                     {
+                                         Email = user.Email,
+                                         FirstName = user.FirstName,
+                                         GymAddress = gymdata.GymAddress,
+                                         GymContactNo = gymdata.GymContactNo,
+                                         GymEmail = gymdata.GymEmail,
+                                         GymLogo = gymdata.GymLogo,
+                                         GymID = gymdata.GymID,
+                                         GymName = gymdata.GymName,
+                                         IsActive = gymdata.IsActive,
+                                         LastName = user.LastName,
+                                         PhoneNo = user.PhoneNo,
+                                         PricePaid = gymsubscription.PricePaid,
+                                         SubscriptionEndDate = gymsubscription.SubscriptionEndDate,
+                                         SubscriptionID = subscriptiondata.SubscriptionID,
+                                         SubscriptionStartDate = gymsubscription.SubscriptionStartDate,
+                                         SubscriptionTitle = subscriptiondata.SubscriptionTitle,
+                                         UserID = user.UserID
+                                     }).ToListAsync();
+
+                if (gymList.Count != 0)
                 {
                     response.Status = true;
                     response.Message = "Gym Details Fetched Successfully";
-                    response.Data = gym;
+                    response.Data = gymList;
                 }
                 else
                 {
@@ -253,7 +258,7 @@ namespace FitnessStudioBackend.Controllers
             catch (Exception ex)
             {
                 response.Status = false;
-                response.Message = "An Error Occur While Processing Request";
+                response.Message = "An Error Occurred While Processing Request";
             }
             return response;
         }

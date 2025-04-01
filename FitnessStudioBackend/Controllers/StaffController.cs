@@ -1,6 +1,8 @@
-﻿using DataModels;
+﻿using System.Security.Cryptography;
+using DataModels;
 using DataModels.DBModels;
 using DataModels.IOModels;
+using FitnessStudioBackend.CodeHelpers;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -73,7 +75,7 @@ namespace FitnessStudioBackend.Controllers
                                        PhoneNo = gymStaff.PhoneNo,
                                        Email = gymStaff.Email,
                                        StaffType = staffs.StaffType,
-                                       Password = gymStaff.Password
+                                       Password = CryptoHelper.DecryptData(gymStaff.Password)
                                    }).ToListAsync();
                 if (staff.Count() != 0)
                 {
@@ -182,7 +184,7 @@ namespace FitnessStudioBackend.Controllers
                     res.Status = false;
                 }
             }
-            catch (Exception ex) 
+            catch (Exception ex)
             {
                 res.Message = ex.Message;
                 res.Status = false;
