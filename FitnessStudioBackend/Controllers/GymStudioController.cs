@@ -106,6 +106,103 @@ namespace FitnessStudioBackend.Controllers
             return res;
         }
 
+        [HttpGet("DeleteMember/")]
+        public async Task<ResponseModel> DeleteMember(int userId)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var user = await _context.UserMasters.FirstOrDefaultAsync(x => x.UserID == userId);
+                if(user != null)
+                {
+                    var membership = await _context.GymMembershipMappingMasters.FirstOrDefaultAsync(x => x.UserID == userId);
+                    if(membership != null)
+                    {
+                        _context.GymMembershipMappingMasters.Remove(membership);
+                        await _context.SaveChangesAsync();
+
+                        res.Status = true;
+                        res.Data = new object();
+                        res.Message = "Membership User Deleted Successfully";
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Status = false;
+                        res.Message = "No Gym Membership Found";
+                    }
+                    var memberAttend = await _context.GymAttendanceMasters.FirstOrDefaultAsync(x => x.UserID == userId);
+                    if (memberAttend != null)
+                    {
+                        _context.GymAttendanceMasters.Remove(memberAttend);
+                        await _context.SaveChangesAsync();
+
+                        res.Data = new object();
+                        res.Status = true;
+                        res.Message = "Attendance Member Deleted Successfully";
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Status = false;
+                        res.Message = "No User Attendance Found";
+                    }
+                   var diet = await _context.DietUserMappingMasters.FirstOrDefaultAsync(x => x.UserID == userId);
+                    if (diet != null)
+                    {
+                        _context.DietUserMappingMasters.Remove(diet);
+                        await _context.SaveChangesAsync();
+
+                        res.Status = true;
+                        res.Data = new object();
+                        res.Message = "Diet Member Deleted Successfully";
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Status = false;
+                        res.Message = "Diet Member Not Found";
+                    }
+                    
+                   var workout = await _context.GymWorkoutMappingMasters.FirstOrDefaultAsync(x => x.UserID == userId);
+                    if (workout != null)
+                    {
+                        _context.GymWorkoutMappingMasters.Remove(workout);
+                        await _context.SaveChangesAsync();
+
+                        res.Status = true;
+                        res.Data = new object();
+                        res.Message = "Workout Member Deleted Successfully";
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Status = false;
+                        res.Message = "Workout Member Not Found";
+                    }      
+                    _context.UserMasters.Remove(user);
+                    await _context.SaveChangesAsync();
+
+                    res.Status = true;
+                    res.Data = new object();
+                    res.Message = "User Deleted Successfully";
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Status = false;
+                    res.Message = "No User Found";
+                }
+            }
+            catch(Exception)
+            {
+                res.Status = false;
+                res.Message = "An Error Occur While Processing Request";
+            }
+            return res;
+        }
+
+
         [HttpGet("GetAllGymDetails")]
         public async Task<ResponseModel> GetAllGymDetails()
         {
