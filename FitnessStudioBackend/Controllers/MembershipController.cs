@@ -160,7 +160,7 @@ namespace FitnessStudioBackend.Controllers
             var res = new ResponseModel();
             try
             {
-                var membership = await _context.GymMemberShipMasters.FirstOrDefaultAsync(x => x.GymMembershipID  == membershipId);
+                var membership = await _context.GymMemberShipMasters.FirstOrDefaultAsync(x => x.GymMembershipID == membershipId);
                 if (membership != null)
                 {
                     _context.GymMemberShipMasters.Remove(membership);
@@ -200,6 +200,7 @@ namespace FitnessStudioBackend.Controllers
                                     select new FetchMemberDetailsResponseModel()
                                     {
                                         GymID = members.GymID,
+                                        UserID = user.UserID,
                                         FirstName = user.FirstName,
                                         LastName = user.LastName,
                                         PhoneNo = user.PhoneNo,
@@ -223,7 +224,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception)
             {
-
+                response.Data = new object();
+                response.Status = false;
+                response.Message = "An Error Occured While Fetching the Details";
             }
             return response;
         }

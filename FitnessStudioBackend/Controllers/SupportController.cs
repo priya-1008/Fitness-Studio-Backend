@@ -38,6 +38,7 @@ namespace FitnessStudioBackend.Controllers
                                       {
                                           UserID = users.UserID,
                                           FirstName = users.FirstName,
+                                          GymID = sup.GymID,
                                           LastName = users.LastName,
                                           SupportTypeID = supType.SupportTypeID,
                                           SupportType = supType.SupportType,
@@ -127,7 +128,7 @@ namespace FitnessStudioBackend.Controllers
             }
             return res;
         }
-        
+
         [HttpPost]
         [Route("UpdateSupportDetails")]
         public async Task<ResponseModel> UpdateSupportDetails(UpdateSupportInputModel inputModel)
@@ -176,7 +177,7 @@ namespace FitnessStudioBackend.Controllers
             }
             return res;
         }
-        
+
         [HttpGet]
         [Route("DeleteSupportsDetails/")]
         public async Task<ResponseModel> DeleteSupportsDetails(int supportId)
