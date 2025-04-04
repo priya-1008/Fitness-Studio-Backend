@@ -15,7 +15,7 @@ namespace FitnessStudioBackend.Controllers
     {
         private readonly FitnessStudioDBContext _context;
 
-        public MembershipMappingController(FitnessStudioDBContext context) 
+        public MembershipMappingController(FitnessStudioDBContext context)
         {
             this._context = context;
         }
@@ -28,18 +28,18 @@ namespace FitnessStudioBackend.Controllers
             try
             {
                 //var membership = await _context.GymMembershipMappingMasters.ToListAsync();
-                var membership = await ( from user in _context.UserMasters
-                                         join membershipmapping in _context.GymMembershipMappingMasters
-                                         on user.UserID equals membershipmapping.UserID
-                                         select new MembershipMappingResponseModel
-                                         {
-                                           FirstName = user.FirstName,
-                                           LastName = user.LastName,
-                                           Email = user.Email,
-                                           PhoneNo = user.PhoneNo,
-                                           MembershipStartDate = membershipmapping.MembershipStartDate,
-                                           MembershipEndDate = membershipmapping.MembershipEndDate
-                                         }).ToListAsync();
+                var membership = await (from user in _context.UserMasters
+                                        join membershipmapping in _context.GymMembershipMappingMasters
+                                        on user.UserID equals membershipmapping.UserID
+                                        select new MembershipMappingResponseModel
+                                        {
+                                            FirstName = user.FirstName,
+                                            LastName = user.LastName,
+                                            Email = user.Email,
+                                            PhoneNo = user.PhoneNo,
+                                            MembershipStartDate = membershipmapping.MembershipStartDate,
+                                            MembershipEndDate = membershipmapping.MembershipEndDate
+                                        }).ToListAsync();
                 if (membership.Count() != 0)
                 {
                     response.Status = true;
@@ -69,11 +69,11 @@ namespace FitnessStudioBackend.Controllers
             {
                 if (InputModel != null)
                 {
-                    var gym = await _context.GymStudioMasters.AnyAsync(x => x.GymID == InputModel.GymID );
-                    var user = await _context.UserMasters.AnyAsync(x => x.UserID == InputModel.UserID );
-                    var membership = await _context.GymMemberShipMasters.AnyAsync(x => x.GymMembershipID == InputModel.GymMembershipID );
+                    var gym = await _context.GymStudioMasters.AnyAsync(x => x.GymID == InputModel.GymID);
+                    var user = await _context.UserMasters.AnyAsync(x => x.UserID == InputModel.UserID);
+                    var membership = await _context.GymMemberShipMasters.FirstOrDefaultAsync(x => x.GymMembershipID == InputModel.GymMembershipID);
 
-                    if (gym && user && membership)
+                    if (gym && user && membership != null)
                     {
 
                         var newMembership = new GymMembershipMappingMaster()
@@ -83,8 +83,10 @@ namespace FitnessStudioBackend.Controllers
                             GymMembershipID = InputModel.GymMembershipID,
                             PricePaid = InputModel.PricePaid,
                             MembershipStartDate = InputModel.MembershipStartDate,
-                            MembershipEndDate = InputModel.MembershipEndDate,
-                            PricePaidDate = InputModel.PricePaidDate
+                            MembershipEndDate = InputModel.MembershipStartDate.AddMonths(membership.Duration),
+                            PricePaidDate = InputModel.PricePaidDate,
+                            CreatedAt = DateTime.Now,
+                            CreatedBy = InputModel.AdminID
                         };
                         await _context.GymMembershipMappingMasters.AddAsync(newMembership);
                         await _context.SaveChangesAsync();

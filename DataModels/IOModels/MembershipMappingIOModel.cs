@@ -14,8 +14,8 @@ namespace DataModels.IOModels
         public int UserID { get; set; }
         public double PricePaid { get; set; }
         public DateTime MembershipStartDate { get; set; }
-        public DateTime MembershipEndDate { get; set; }
         public DateTime PricePaidDate { get; set; }
+        public int AdminID { get; set; }
     }
 
     public class UpdateMembershipMappingIOModel
