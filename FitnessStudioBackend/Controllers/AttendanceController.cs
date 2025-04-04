@@ -17,7 +17,7 @@ namespace FitnessStudioBackend.Controllers
     {
         private readonly FitnessStudioDBContext _context;
 
-        public AttendanceController(FitnessStudioDBContext context) 
+        public AttendanceController(FitnessStudioDBContext context)
         {
             this._context = context;
         }
@@ -61,12 +61,28 @@ namespace FitnessStudioBackend.Controllers
                 var attend = await _context.GymAttendanceMasters.AnyAsync(x => x.AttendanceDate.Date == SelectedDate.Date);
                 if (attend)
                 {
-                    var data = await _context.GymAttendanceMasters.Where(x => x.AttendanceDate.Date == SelectedDate.Date).ToListAsync();
-                    await _context.SaveChangesAsync();
+                    var attendancedata = await (from gymattendce in _context.GymAttendanceMasters
+                                                join userdata in _context.UserMasters
+                                                on gymattendce.UserID equals userdata.UserID
+                                                where gymattendce.AttendanceDate.Date == SelectedDate.Date
+                                                select new AttendanceByDateResponseModel()
+                                                {
+                                                    AttendanceDate = gymattendce.AttendanceDate,
+                                                    CreatedAt = gymattendce.CreatedAt,
+                                                    CreatedBy = gymattendce.CreatedBy,
+                                                    FirstName = userdata.FirstName,
+                                                    GymAttendanceID = gymattendce.GymAttendanceID,
+                                                    GymID = gymattendce.GymID,
+                                                    IsPresent = gymattendce.IsPresent,
+                                                    LastName = userdata.LastName,
+                                                    UserID = gymattendce.UserID,
+                                                    UpdatedAt = gymattendce.UpdatedAt,
+                                                    UpdatedBy = gymattendce.UpdatedBy
+                                                }).ToListAsync();
 
                     response.Status = true;
                     response.Message = "Attendance Fetched Successfully";
-                    response.Data = data;
+                    response.Data = attendancedata;
                 }
                 else
                 {
@@ -77,6 +93,7 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
+                _ = ex;
                 response.Status = false;
                 response.Message = "An Error Occur While Processing Request";
             }
@@ -96,19 +113,47 @@ namespace FitnessStudioBackend.Controllers
 
                     if (gym && user)
                     {
-                        var newAttendance = new GymAttendanceMaster()
+                        if (InputModel.GymAttendanceID == 0)
                         {
-                            GymID = InputModel.GymID,
-                            UserID = InputModel.UserID,
-                            AttendanceDate = InputModel.AttendanceDate,
-                            IsPresent = InputModel.IsPresent,
-                        };
-                        await _context.GymAttendanceMasters.AddAsync(newAttendance);
-                        await _context.SaveChangesAsync();
+                            var newAttendance = new GymAttendanceMaster()
+                            {
+                                GymID = InputModel.GymID,
+                                UserID = InputModel.UserID,
+                                AttendanceDate = InputModel.AttendanceDate,
+                                IsPresent = InputModel.IsPresent,
+                                CreatedAt = DateTime.Now,
+                                CreatedBy = InputModel.AdminID
+                            };
+                            await _context.GymAttendanceMasters.AddAsync(newAttendance);
+                            await _context.SaveChangesAsync();
 
-                        res.Status = true;
-                        res.Data = new object();
-                        res.Message = "Attendance Added Successfully";
+                            res.Status = true;
+                            res.Data = new object();
+                            res.Message = "Attendance Added Successfully";
+                        }
+                        else
+                        {
+                            var attendance = await _context.GymAttendanceMasters.FirstOrDefaultAsync(x => x.GymAttendanceID == InputModel.GymAttendanceID);
+                            if (attendance != null)
+                            {
+                                attendance.IsPresent = InputModel.IsPresent;
+                                attendance.UpdatedAt = DateTime.Now;
+                                attendance.UpdatedBy = InputModel.AdminID;
+
+                                _context.GymAttendanceMasters.Update(attendance);
+                                await _context.SaveChangesAsync();
+
+                                res.Data = new object();
+                                res.Status = true;
+                                res.Message = "Attendace Updated Successfully";
+                            }
+                            else
+                            {
+                                res.Data = new object();
+                                res.Status = false;
+                                res.Message = "Attendance not found";
+                            }
+                        }
                     }
                     else
                     {
