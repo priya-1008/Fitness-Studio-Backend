@@ -31,12 +31,17 @@ namespace FitnessStudioBackend.Controllers
                 var membership = await (from user in _context.UserMasters
                                         join membershipmapping in _context.GymMembershipMappingMasters
                                         on user.UserID equals membershipmapping.UserID
+                                        join membershipd in _context.GymMemberShipMasters
+                                        on membershipmapping.GymMembershipID equals membershipd.GymMembershipID
                                         select new MembershipMappingResponseModel
                                         {
+                                            MemberShipType = membershipd.MembershipTitle,
                                             FirstName = user.FirstName,
                                             LastName = user.LastName,
                                             Email = user.Email,
                                             PhoneNo = user.PhoneNo,
+                                            PaidPrice = membershipmapping.PricePaid,
+                                            UserID = user.UserID,
                                             MembershipStartDate = membershipmapping.MembershipStartDate,
                                             MembershipEndDate = membershipmapping.MembershipEndDate
                                         }).ToListAsync();
