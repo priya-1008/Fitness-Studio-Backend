@@ -187,7 +187,7 @@ namespace FitnessStudioBackend.Controllers
         }
         [HttpGet]
         [Route("GetMemberDetails/")]
-        public async Task<ResponseModel> GetMemberDetails()
+        public async Task<ResponseModel> GetMemberDetails(int GymId)
         {
             var response = new ResponseModel();
             try
@@ -195,19 +195,24 @@ namespace FitnessStudioBackend.Controllers
                 var member = await (from user in _context.UserMasters
                                     join members in _context.GymMembershipMappingMasters
                                     on user.UserID equals members.UserID
-                                    join membership in _context.GymMemberShipMasters
-                                    on members.GymMembershipID equals membership.GymMembershipID
+                                    where members.GymID == GymId 
+                                    group members by new
+                                    {
+                                        user.UserID,
+                                        user.FirstName,
+                                        user.LastName,
+                                        user.PhoneNo,
+                                        user.Email,
+                                    } into memberdata
                                     select new FetchMemberDetailsResponseModel()
                                     {
-                                        GymID = members.GymID,
-                                        UserID = user.UserID,
-                                        FirstName = user.FirstName,
-                                        LastName = user.LastName,
-                                        PhoneNo = user.PhoneNo,
-                                        Email = user.Email,
-                                        Price = membership.Price,
-                                        GymMembershipID = membership.GymMembershipID,
-                                        GymMembershipMappingID = members.GymMembershipMappingID
+                                        GymID = GymId,
+                                        UserID = memberdata.Key.UserID,
+                                        FirstName = memberdata.Key.FirstName,
+                                        LastName = memberdata.Key.LastName,
+                                        PhoneNo = memberdata.Key.PhoneNo,
+                                        Email = memberdata.Key.Email,
+                                        Price = memberdata.Sum(m => m.PricePaid),
                                     }).ToListAsync();
                 if (member.Count() != 0)
                 {
@@ -226,7 +231,7 @@ namespace FitnessStudioBackend.Controllers
             {
                 response.Data = new object();
                 response.Status = false;
-                response.Message = "An Error Occured While Fetching the Details";
+                response.Message = "An Error Occurred While Fetching the Details";
             }
             return response;
         }

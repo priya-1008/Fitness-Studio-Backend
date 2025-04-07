@@ -27,8 +27,6 @@ namespace DataModels.IOModels
     public class FetchMemberDetailsResponseModel
     {
         public int GymID { get; set; }
-        public int GymMembershipID { get; set; }
-        public int GymMembershipMappingID { get; set; }
         public int UserID { get; set; }
         public string FirstName { get; set; } = string.Empty;
         public string LastName { get; set; } = string.Empty;
