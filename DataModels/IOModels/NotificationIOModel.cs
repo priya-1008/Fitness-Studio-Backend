@@ -24,5 +24,7 @@ namespace DataModels.IOModels
         public string LastName { get; set; }
         public string PhoneNo { get; set; }
         public string Email { get; set; }
+        public int GymID { get; set; }
+        public UserType userType { get; set; }
     }
 }

@@ -55,23 +55,62 @@ namespace FitnessStudioBackend.Controllers
 
         [HttpGet]
         [Route("GetUserDetails")]
-        public async Task<ResponseModel> GetUserDetails(UserType userType)
+        public async Task<ResponseModel> GetUserDetails(UserType userType, int gymID)
         {
             var res = new ResponseModel();
             try
             {
-                var user = await _context.UserMasters.Where(x => x.UserType == userType).ToListAsync();
+                //var user = await _context.UserMasters.Where(x => x.UserType == userType).ToListAsync();
+                var gym = await _context.GymStudioMasters.AnyAsync(x => x.GymID == gymID);
 
-                if (user.Count() != 0)
+                if(gym)
                 {
-                    res.Status = true;
-                    res.Message = "User Details Fetched Successfully";
-                    res.Data = user;
+                    var gymStaff = await _context.StaffMasters.Where(x => x.GymID == gymID).Select(x=> x.UserID).ToListAsync();
+                    var gymMember = await _context.GymMembershipMappingMasters.Where(x => x.GymID == gymID).Select(x => x.UserID).ToListAsync();
+
+                    if (gymStaff.Count() != 0)
+                    {
+                        var staff = await _context.UserMasters.Where(x => gymStaff.Contains(x.UserID)).ToListAsync();
+                        if (staff.Count() != 0)
+                        {
+                            res.Status = true;
+                            res.Message = "Staff Details Fetched Successfully";
+                            res.Data = staff;
+                        }
+                        else
+                        {
+                            res.Data = new object();
+                            res.Message = "Staff Details Not Found!";
+                            res.Status = false;
+                        }
+                    }
+                    else if (gymMember.Count() != 0)
+                    {
+                        var member = await _context.UserMasters.Where(x => gymMember.Contains(x.UserID)).ToListAsync();
+                        if (member.Count() != 0)
+                        {
+                            res.Status = true;
+                            res.Message = "Member Details Fetched Successfully";
+                            res.Data = member;
+                        }
+                        else
+                        {
+                            res.Data = new object();
+                            res.Message = "Member Details Not Found!";
+                            res.Status = false;
+                        }
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Message = "No User Found!";
+                        res.Status = false;
+                    }
                 }
                 else
                 {
                     res.Data = new object();
-                    res.Message = "Details Not Found!";
+                    res.Message = "No Gym Found!";
                     res.Status = false;
                 }
             }
@@ -81,6 +120,32 @@ namespace FitnessStudioBackend.Controllers
                 res.Message = ex.Message;
             }
             return res;
+
+            //var userData = await (from gymdata in _context.GymStudioMasters
+            //                      join users in _context.UserMasters
+            //                      on gymdata.UserID equals users.UserID
+            //                      select new FetchNotificationResponseModel()
+            //                      {
+            //                          FirstName = users.FirstName,
+            //                          LastName = users.LastName,
+            //                          PhoneNo = users.PhoneNo,
+            //                          Email = users.Email,
+            //                          GymID = gymdata.GymID,
+            //                          userType = userType
+            //                      }).ToListAsync();
+
+            //if (userData.Count() != 0)
+            //{
+            //    res.Status = true;
+            //    res.Message = "User Details Fetched Successfully";
+            //    res.Data = userData;
+            //}
+            //else
+            //{
+            //    res.Data = new object();
+            //    res.Message = "Details Not Found!";
+            //    res.Status = false;
+            //}
         }
 
         [HttpPost]
