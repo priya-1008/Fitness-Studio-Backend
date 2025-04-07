@@ -159,7 +159,15 @@ namespace FitnessStudioBackend.Controllers
                 {
                     var user = await _context.UserMasters.AnyAsync(x => x.UserID == inputModel.UserID);
                     var gym = await _context.GymStudioMasters.AnyAsync(x => x.GymID == inputModel.GymID);
-                    if (user && gym)
+                    if (!user && inputModel.UserID != 0)
+                    {
+                        res.Data = new object();
+                        res.Status = false;
+                        res.Message = "Invalid UserId";
+
+                        return res;
+                    }
+                    if (gym)
                     {
                         var newNotification = new NotificationMaster()
                         {

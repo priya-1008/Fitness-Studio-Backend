@@ -110,26 +110,35 @@ namespace FitnessStudioBackend.Controllers
                 {
                     var gym = await _context.GymStudioMasters.AnyAsync(x => x.GymID == InputModel.GymID);
                     var user = await _context.UserMasters.AnyAsync(x => x.UserID == InputModel.UserID);
-
+                    var date = await _context.GymAttendanceMasters.AnyAsync(x => x.UserID == InputModel.UserID && x.AttendanceDate == InputModel.AttendanceDate);
                     if (gym && user)
                     {
                         if (InputModel.GymAttendanceID == 0)
                         {
-                            var newAttendance = new GymAttendanceMaster()
+                            if (!date)
                             {
-                                GymID = InputModel.GymID,
-                                UserID = InputModel.UserID,
-                                AttendanceDate = InputModel.AttendanceDate,
-                                IsPresent = InputModel.IsPresent,
-                                CreatedAt = DateTime.Now,
-                                CreatedBy = InputModel.AdminID
-                            };
-                            await _context.GymAttendanceMasters.AddAsync(newAttendance);
-                            await _context.SaveChangesAsync();
+                                var newAttendance = new GymAttendanceMaster()
+                                {
+                                    GymID = InputModel.GymID,
+                                    UserID = InputModel.UserID,
+                                    AttendanceDate = InputModel.AttendanceDate,
+                                    IsPresent = InputModel.IsPresent,
+                                    CreatedAt = DateTime.Now,
+                                    CreatedBy = InputModel.AdminID
+                                };
+                                await _context.GymAttendanceMasters.AddAsync(newAttendance);
+                                await _context.SaveChangesAsync();
 
-                            res.Status = true;
-                            res.Data = new object();
-                            res.Message = "Attendance Added Successfully";
+                                res.Status = true;
+                                res.Data = new object();
+                                res.Message = "Attendance Added Successfully";
+                            }
+                            else
+                            {
+                                res.Data = new object();
+                                res.Message = "Today Attendance Already Added";
+                                res.Status = false;
+                            }
                         }
                         else
                         {
@@ -145,7 +154,7 @@ namespace FitnessStudioBackend.Controllers
 
                                 res.Data = new object();
                                 res.Status = true;
-                                res.Message = "Attendace Updated Successfully";
+                                res.Message = "Attendance Updated Successfully";
                             }
                             else
                             {

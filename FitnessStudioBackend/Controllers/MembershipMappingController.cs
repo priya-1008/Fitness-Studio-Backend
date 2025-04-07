@@ -122,65 +122,65 @@ namespace FitnessStudioBackend.Controllers
             return res;
         }
 
-        [HttpPost("UpdateMembershipMappingDetails")]
-        public async Task<ResponseModel> UpdateMembershipMappingDetails(UpdateMembershipMappingIOModel InputModel)
-        {
-            var res = new ResponseModel();
-            try
-            {
-                if (InputModel != null)
-                {
-                    var gym = await _context.GymStudioMasters.AnyAsync(x => x.GymID == InputModel.GymID);
-                    var user = await _context.UserMasters.AnyAsync(x => x.UserID == InputModel.UserID);
-                    var membership = await _context.GymMemberShipMasters.AnyAsync(x => x.GymMembershipID == InputModel.GymMembershipID);
-                    if (gym && user & membership)
-                    {
-                        var membershipMap = await _context.GymMembershipMappingMasters.FirstOrDefaultAsync(x => x.GymMembershipMappingID == InputModel.GymMembershipMappingID);
-                        if (membershipMap != null)
-                        {
-                            membershipMap.GymID = InputModel.GymID;
-                            membershipMap.UserID = InputModel.UserID;
-                            membershipMap.GymMembershipID = InputModel.GymMembershipID;
-                            membershipMap.MembershipStartDate = InputModel.MembershipStartDate;
-                            membershipMap.MembershipEndDate = InputModel.MembershipEndDate;
-                            membershipMap.PricePaidDate = InputModel.PricePaidDate;
-                            membershipMap.PricePaid = InputModel.PricePaid;
+        //[HttpPost("UpdateMembershipMappingDetails")]
+        //public async Task<ResponseModel> UpdateMembershipMappingDetails(UpdateMembershipMappingIOModel InputModel)
+        //{
+        //    var res = new ResponseModel();
+        //    try
+        //    {
+        //        if (InputModel != null)
+        //        {
+        //            var gym = await _context.GymStudioMasters.AnyAsync(x => x.GymID == InputModel.GymID);
+        //            var user = await _context.UserMasters.AnyAsync(x => x.UserID == InputModel.UserID);
+        //            var membership = await _context.GymMemberShipMasters.FirstOrDefaultAsync(x => x.GymMembershipID == InputModel.GymMembershipID);
+        //            if (gym && user & membership != null)
+        //            {
+        //                var membershipMap = await _context.GymMembershipMappingMasters.FirstOrDefaultAsync(x => x.GymMembershipMappingID == InputModel.GymMembershipMappingID);
+        //                if (membershipMap != null)
+        //                {
+        //                    membershipMap.GymID = InputModel.GymID;
+        //                    membershipMap.UserID = InputModel.UserID;
+        //                    membershipMap.GymMembershipID = InputModel.GymMembershipID;
+        //                    membershipMap.MembershipStartDate = InputModel.MembershipStartDate;
+        //                    membershipMap.MembershipEndDate = InputModel.MembershipStartDate.AddMonths(membership!.Duration);
+        //                    membershipMap.PricePaidDate = InputModel.PricePaidDate;
+        //                    membershipMap.PricePaid = InputModel.PricePaid;
 
-                            _context.GymMembershipMappingMasters.Update(membershipMap);
-                            _context.SaveChanges();
+        //                    _context.GymMembershipMappingMasters.Update(membershipMap);
+        //                    _context.SaveChanges();
 
-                            res.Status = true;
-                            res.Data = new object();
-                            res.Message = "Membership Mapping Updated Successfully";
-                        }
-                        else
-                        {
-                            res.Data = new object();
-                            res.Message = "No Data Found";
-                            res.Status = false;
-                        }
-                    }
-                    else
-                    {
-                        res.Data = new object();
-                        res.Message = "Invalid GymID Or MembershipID Or UserID";
-                        res.Status = false;
-                    }
-                }
-                else
-                {
-                    res.Data = new object();
-                    res.Message = "Invalid Input";
-                    res.Status = false;
-                }
-            }
-            catch (Exception ex)
-            {
-                res.Message = ex.Message;
-                res.Status = false;
-            }
-            return res;
-        }
+        //                    res.Status = true;
+        //                    res.Data = new object();
+        //                    res.Message = "Membership Mapping Updated Successfully";
+        //                }
+        //                else
+        //                {
+        //                    res.Data = new object();
+        //                    res.Message = "No Data Found";
+        //                    res.Status = false;
+        //                }
+        //            }
+        //            else
+        //            {
+        //                res.Data = new object();
+        //                res.Message = "Invalid GymID Or MembershipID Or UserID";
+        //                res.Status = false;
+        //            }
+        //        }
+        //        else
+        //        {
+        //            res.Data = new object();
+        //            res.Message = "Invalid Input";
+        //            res.Status = false;
+        //        }
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        res.Message = ex.Message;
+        //        res.Status = false;
+        //    }
+        //    return res;
+        //}
 
         [HttpGet]
         [Route("DeleteMembershipMappingDetails/")]
