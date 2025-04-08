@@ -20,6 +20,12 @@ namespace DataModels.IOModels
         public string Token { get; set; } = string.Empty;
         public GymStudioMaster GymDetails { get; set; } = new GymStudioMaster();
     }
+    public class StaffLoginResponseModel : UserMaster
+    {
+        public string Token { get; set; } = string.Empty;
+        public GymStudioMaster GymDetails { get; set; } = new GymStudioMaster();
+        public List<StaffRoleAccessMaster> Roles { get; set; } = new List<StaffRoleAccessMaster>();
+    }
     public class LoginInputModel
     {
         public string PhoneNo { get; set; } = string.Empty;

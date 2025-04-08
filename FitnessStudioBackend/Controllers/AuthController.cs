@@ -416,9 +416,23 @@ namespace FitnessStudioBackend.Controllers
                     var password = CryptoHelper.EncyptData(InputModel.Password);
                     if (userdata.Password == password)
                     {
-                        var loginResponseData = JsonConvert.DeserializeObject<SignupResponseModel>(JsonConvert.SerializeObject(userdata));
+                        var loginResponseData = JsonConvert.DeserializeObject<StaffLoginResponseModel>(JsonConvert.SerializeObject(userdata));
                         loginResponseData!.Token = Common.GetToken(loginResponseData.UserID);
-
+                        var staff = await _context.StaffMasters.FirstOrDefaultAsync(x => x.UserID == userdata.UserID);
+                        if (staff != null)
+                        {
+                            var gymdata = await _context.GymStudioMasters.FirstOrDefaultAsync(x => x.GymID == staff.GymID);
+                            if (gymdata != null)
+                            {
+                                loginResponseData.GymDetails = gymdata;
+                            }
+                            else
+                            {
+                                loginResponseData.GymDetails = new GymStudioMaster();
+                            }
+                            var roles = await _context.StaffRoleAccessMasters.Where(x => x.UserID == userdata.UserID).ToListAsync();
+                            loginResponseData.Roles = roles;
+                        }
                         res.Status = true;
                         res.Message = "Login successful!";
                         res.Data = loginResponseData;
@@ -657,7 +671,7 @@ namespace FitnessStudioBackend.Controllers
                     changePassword.Password = CryptoHelper.EncyptData(InputModel.Password);
                     _context.UserMasters.Update(changePassword);
                     await _context.SaveChangesAsync();
-                   
+
                     res.Data = new object();
                     res.Message = "Password Changed Successfully";
                     res.Status = true;

@@ -23,13 +23,13 @@ namespace FitnessStudioBackend.Controllers
 
         [HttpGet]
         [Route("GetAllEquipmentDetails")]
-        public async Task<ResponseModel> GetAllEquipmentDetails()
+        public async Task<ResponseModel> GetAllEquipmentDetails(int GymID)
         {
             var res = new ResponseModel();
             try
             {
-                var equipment = await _context.EquipmentDetailsMasters.ToListAsync();
-                if (equipment.Count() != 0)
+                var equipment = await _context.EquipmentDetailsMasters.Where(x => x.GymID == GymID).ToListAsync();
+                if (equipment.Count != 0)
                 {
                     res.Status = true;
                     res.Message = "Equipment Details Fetched Successfully";
@@ -37,7 +37,7 @@ namespace FitnessStudioBackend.Controllers
                 }
                 else
                 {
-                    res.Data = new object();
+                    res.Data = new List<EquipmentDetailsMaster>();
                     res.Message = "Equipment Details Not Found!";
                     res.Status = false;
                 }
@@ -61,15 +61,20 @@ namespace FitnessStudioBackend.Controllers
                 {
                     var euipmentImage = await Common.UploadMediaWithName(inputModel.EquipmentImage, FileType.EquipmentImage, inputModel.EquipmentName.Trim());
 
-                    var gym = await _context.GymStudioMasters.AnyAsync(x => x.GymID == inputModel.GymID);
-                    if (gym)
+                    var gym = await _context.GymStudioMasters.FirstOrDefaultAsync(x => x.GymID == inputModel.GymID);
+                    if (gym != null)
                     {
+                        var image = "";
+                        if (!string.IsNullOrEmpty(inputModel.EquipmentImage))
+                        {
+                            image = await Common.UploadMediaWithName(inputModel.EquipmentImage, FileType.EquipmentImage, gym.GymName.Trim());
+                        }
                         var newEquipment = new EquipmentDetailsMaster()
                         {
                             GymID = inputModel.GymID,
                             EquipmentName = inputModel.EquipmentName,
                             EquipmentPrice = inputModel.EquipmentPrice,
-                            EquipmentImage = inputModel.EquipmentImage,
+                            EquipmentImage = image,
                             PurchaseDate = inputModel.PurchaseDate,
                             TotalWarranty = inputModel.TotalWarranty
                         };
@@ -88,7 +93,7 @@ namespace FitnessStudioBackend.Controllers
                         res.Data = new object();
                         res.Message = "Invalid GYM ID";
                     }
-                   
+
                 }
                 else
                 {

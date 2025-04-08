@@ -60,15 +60,14 @@ namespace FitnessStudioBackend.Controllers
             var res = new ResponseModel();
             try
             {
-                //var user = await _context.UserMasters.Where(x => x.UserType == userType).ToListAsync();
                 var gym = await _context.GymStudioMasters.AnyAsync(x => x.GymID == gymID);
 
-                if(gym)
+                if (gym)
                 {
-                    var gymStaff = await _context.StaffMasters.Where(x => x.GymID == gymID).Select(x=> x.UserID).ToListAsync();
+                    var gymStaff = await _context.StaffMasters.Where(x => x.GymID == gymID).Select(x => x.UserID).ToListAsync();
                     var gymMember = await _context.GymMembershipMappingMasters.Where(x => x.GymID == gymID).Select(x => x.UserID).ToListAsync();
 
-                    if (gymStaff.Count() != 0)
+                    if (gymStaff.Count != 0 && userType == UserType.GymStaff)
                     {
                         var staff = await _context.UserMasters.Where(x => gymStaff.Contains(x.UserID)).ToListAsync();
                         if (staff.Count() != 0)
@@ -84,10 +83,10 @@ namespace FitnessStudioBackend.Controllers
                             res.Status = false;
                         }
                     }
-                    else if (gymMember.Count() != 0)
+                    else if (gymMember.Count != 0 && userType == UserType.Member)
                     {
                         var member = await _context.UserMasters.Where(x => gymMember.Contains(x.UserID)).ToListAsync();
-                        if (member.Count() != 0)
+                        if (member.Count != 0)
                         {
                             res.Status = true;
                             res.Message = "Member Details Fetched Successfully";
@@ -101,7 +100,7 @@ namespace FitnessStudioBackend.Controllers
                         }
                     }
                     else
-                    {
+                    {                                 
                         res.Data = new object();
                         res.Message = "No User Found!";
                         res.Status = false;
@@ -120,32 +119,6 @@ namespace FitnessStudioBackend.Controllers
                 res.Message = ex.Message;
             }
             return res;
-
-            //var userData = await (from gymdata in _context.GymStudioMasters
-            //                      join users in _context.UserMasters
-            //                      on gymdata.UserID equals users.UserID
-            //                      select new FetchNotificationResponseModel()
-            //                      {
-            //                          FirstName = users.FirstName,
-            //                          LastName = users.LastName,
-            //                          PhoneNo = users.PhoneNo,
-            //                          Email = users.Email,
-            //                          GymID = gymdata.GymID,
-            //                          userType = userType
-            //                      }).ToListAsync();
-
-            //if (userData.Count() != 0)
-            //{
-            //    res.Status = true;
-            //    res.Message = "User Details Fetched Successfully";
-            //    res.Data = userData;
-            //}
-            //else
-            //{
-            //    res.Data = new object();
-            //    res.Message = "Details Not Found!";
-            //    res.Status = false;
-            //}
         }
 
         [HttpPost]

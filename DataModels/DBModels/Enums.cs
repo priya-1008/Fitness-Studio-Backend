@@ -12,10 +12,10 @@
     {
         Pending, Inprogress, Resolved
     }
-        public enum SupportAttachmentType
-        {
-            Image, Video
-        }
+    public enum SupportAttachmentType
+    {
+        Image, Video
+    }
     public enum NotificationType
     {
         Staff, Member
