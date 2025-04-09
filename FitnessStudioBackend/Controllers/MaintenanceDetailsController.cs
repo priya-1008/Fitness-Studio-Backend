@@ -21,7 +21,7 @@ namespace FitnessStudioBackend.Controllers
         }
         [HttpGet]
         [Route("GetMaintenanceHistoryByEquipment")]
-            
+
         public async Task<ResponseModel> GetMaintenanceHistoryByEquipment(int EquipmentId)
         {
             var res = new ResponseModel();
@@ -35,6 +35,7 @@ namespace FitnessStudioBackend.Controllers
                                                  on equipment.EquipmentID equals maintenance.EquipmentID into maintenacelist
                                                  select new MaintenanceHistoryResponseModel
                                                  {
+                                                     EquipmentID = equipment.EquipmentID,
                                                      EquipmentName = equipment.EquipmentName,
                                                      PurchaseDate = equipment.PurchaseDate,
                                                      EquipmentPrice = equipment.EquipmentPrice,
@@ -121,7 +122,7 @@ namespace FitnessStudioBackend.Controllers
                         await _context.SaveChangesAsync();
 
                         res.Status = true;
-                        res.Data = newMaintain;
+                        res.Data = new object();
                         res.Message = "New Maintenance Details Added Successfully.";
                     }
                     else
