@@ -33,6 +33,7 @@ namespace FitnessStudioBackend.Controllers
                     var maintainHistory = await (from equipment in _context.EquipmentDetailsMasters
                                                  join maintenance in _context.MaintenanceMasters
                                                  on equipment.EquipmentID equals maintenance.EquipmentID into maintenacelist
+                                                 where equipment.EquipmentID == EquipmentId
                                                  select new MaintenanceHistoryResponseModel
                                                  {
                                                      EquipmentID = equipment.EquipmentID,
