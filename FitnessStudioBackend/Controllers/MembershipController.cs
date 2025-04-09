@@ -44,8 +44,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
+                _ = ex;
                 response.Status = false;
-                response.Message = "An Error Occur While Processing Request";
+                response.Message = "An Error Occur While Fetching Membership Details";
             }
             return response;
         }
@@ -91,8 +92,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
-                res.Message = ex.Message;
+                _ = ex;
                 res.Status = false;
+                res.Message = "An Error Occurred While Adding Membership Details";
             }
             return res;
         }
@@ -147,8 +149,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
-                res.Message = ex.Message;
+                _ = ex;
                 res.Status = false;
+                res.Message = "An Error Occurred While Updating Membership Details";
             }
             return res;
         }
@@ -179,9 +182,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
-                res.Message = ex.Message;
+                _ = ex;
                 res.Status = false;
-                res.Data = new object();
+                res.Message = "An Error Occurred While Deleting Membership Details";
             }
             return res;
         }
@@ -227,11 +230,11 @@ namespace FitnessStudioBackend.Controllers
                     response.Message = "No Gyms Data Found";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                response.Data = new object();
+                _ = ex;
                 response.Status = false;
-                response.Message = "An Error Occurred While Fetching the Details";
+                response.Message = "An Error Occurred While Fetching Member Details";
             }
             return response;
         }
@@ -287,8 +290,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
+                _ = ex;
                 res.Status = false;
-                res.Message = ex.Message;
+                res.Message = "An Error Occurred While Fetching Previous Membership Details";
             }
             return res;
         }

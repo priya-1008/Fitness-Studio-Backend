@@ -43,8 +43,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
+                _ = ex;
                 res.Status = false;
-                res.Message = "An Error Occur While Processing Request";
+                res.Message = "An Error Occur While Fetching Support Type Details";
             }
             return res;
         }
@@ -78,7 +79,8 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
-                res.Message = ex.Message;
+                _ = ex;
+                res.Message = "An Error Occurred While Adding Support Type Detail";
                 res.Status = false;
             }
             return res;
@@ -122,7 +124,8 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
-                res.Message = ex.Message;
+                _ = ex;
+                res.Message = "An Error Occurred While Updating Support Type Detail";
                 res.Status = false;
             }
             return res;
@@ -154,8 +157,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
+                _ = ex;
                 res.Status = false;
-                res.Message = ex.Message;
+                res.Message = "An Error Occurred While Deleting Support Type Detail";
             }
             return res;
         }

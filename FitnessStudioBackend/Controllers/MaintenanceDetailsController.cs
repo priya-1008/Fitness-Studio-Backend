@@ -66,8 +66,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
+                _ = ex;
                 res.Status = false;
-                res.Message = ex.Message;
+                res.Message = "An Error Occurred While Fetching Maintenance History By Equipment Details";
             }
             return res;
         }
@@ -94,8 +95,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
+                _ = ex;
                 res.Status = false;
-                res.Message = ex.Message;
+                res.Message = "An Error Occurred While Fetching Maintenance Details";
             }
             return res;
         }
@@ -116,7 +118,8 @@ namespace FitnessStudioBackend.Controllers
                         {
                             Description = inputModel.Description,
                             PaidPrice = inputModel.PaidPrice,
-                            EquipmentID = inputModel.EquipmentID
+                            EquipmentID = inputModel.EquipmentID,
+                            
                         };
 
                         await _context.MaintenanceMasters.AddAsync(newMaintain);
@@ -142,8 +145,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
-                res.Message = ex.Message;
+                _ = ex;
                 res.Status = false;
+                res.Message = "An Error Occurred While Adding Maintenance Details";
             }
             return res;
         }
@@ -163,6 +167,7 @@ namespace FitnessStudioBackend.Controllers
                         maintain.Description = inputModel.Description;
                         maintain.PaidPrice = inputModel.PaidPrice;
                         maintain.EquipmentID = inputModel.EquipmentID;
+                        
 
                         _context.MaintenanceMasters.Update(maintain);
                         _context.SaveChanges();
@@ -187,8 +192,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
                 res.Status = false;
+                res.Message = "An Error Occurred While Updating Maintenance Details";
             }
             return res;
         }
@@ -217,10 +223,11 @@ namespace FitnessStudioBackend.Controllers
                     res.Data = new object();
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
                 res.Status = false;
+                res.Message = "An Error Occurred While Deleting Maintenance Details";
             }
             return res;
         }

@@ -12,6 +12,7 @@ namespace DataModels.IOModels
         public string Description { get; set; }
         public double PaidPrice { get; set; }
         public int EquipmentID { get; set; }
+        public bool InUse { get; set; }
     }
 
     public class UpdateMaintenanceDetailsInputModel

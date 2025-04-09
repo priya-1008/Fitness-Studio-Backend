@@ -60,8 +60,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
+                _ = ex;
                 response.Status = false;
-                response.Message = "An Error Occur While Processing Request";
+                response.Message = "An Error Occur While Fetching Membership Mapping Details";
             }
             return response;
         }
@@ -116,8 +117,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
-                res.Message = ex.Message;
+                _ = ex;
                 res.Status = false;
+                res.Message = "An Error Occurred While Adding Membership Mapping Details";
             }
             return res;
         }
@@ -176,8 +178,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
-                res.Message = ex.Message;
+                _ = ex;
                 res.Status = false;
+                res.Message = "An Error Occurred While Updating Membership Mapping Details";
             }
             return res;
         }
@@ -208,9 +211,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
-                res.Message = ex.Message;
+                _ = ex;
                 res.Status = false;
-                res.Data = new object();
+                res.Message = "An Error Occurred While Deleting Membership Mapping Details";
             }
             return res;
         }

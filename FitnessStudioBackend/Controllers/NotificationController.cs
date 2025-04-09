@@ -47,8 +47,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
+                _ = ex;
                 res.Status = false;
-                res.Message = ex.Message;
+                res.Message = "An Error Occurred While Fetching Notification Details";
             }
             return res;
         }
@@ -115,8 +116,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
+                _ = ex;
                 res.Status = false;
-                res.Message = ex.Message;
+                res.Message = "An Error Occurred While Fetching User Details";
             }
             return res;
         }
@@ -176,8 +178,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
-                res.Message = ex.Message;
+                _ = ex;
                 res.Status = false;
+                res.Message = "An Error Occurred While Adding Notification Detail.";
             }
             return res;
         }

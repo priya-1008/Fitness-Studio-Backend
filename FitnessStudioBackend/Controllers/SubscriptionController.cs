@@ -74,10 +74,11 @@ namespace FitnessStudioBackend.Controllers
                     res.Status = false;
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
                 res.Status = false;
+                res.Message = "An Error Occurred While Adding Subscription Details";
             }
             return res;
         }
@@ -102,10 +103,11 @@ namespace FitnessStudioBackend.Controllers
                     res.Status = false;
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
                 res.Status = false;
+                res.Message = "An Error Occurred While Fetching Subscription Details"; 
             }
             return res;
         }
@@ -134,10 +136,11 @@ namespace FitnessStudioBackend.Controllers
                     res.Data = new object();
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
                 res.Status = false;
+                res.Message = "An Error Occurred While Deleting Subscription Detail.";
             }
             return res;
         }
@@ -192,10 +195,11 @@ namespace FitnessStudioBackend.Controllers
                     res.Status = false;
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
                 res.Status = false;
+                res.Message = "An Error Occurred While Updating Subscription Details";
             }
             return res;
         }

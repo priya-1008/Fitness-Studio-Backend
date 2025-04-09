@@ -22,6 +22,47 @@ namespace FitnessStudioBackend.Controllers
             this._context = context;
         }
 
+        [HttpGet("GymAdminDashboard")]
+        public async Task<ResponseModel> GymAdminDashboard(int id)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var user = await _context.UserMasters.FirstOrDefaultAsync(x => x.UserID == id && x.UserType == UserType.GymAdmin);
+                if (user != null)
+                {
+                    var totalMembers = await _context.UserMasters.Where(x => x.UserType == UserType.Member).CountAsync();
+                    var totalStaff = await _context.UserMasters.Where(x => x.UserType == UserType.GymStaff).CountAsync();
+                    var pastYear = DateTime.Now.AddYears(-1);
+                    var totalMemberships = await _context.GymMemberShipMasters.Where(x => x.CreatedAt >= pastYear).CountAsync();
+
+                    var dashboardStats = new
+                    {
+                        TotalMembers = totalMembers,
+                        TotalStaff = totalStaff,
+                        TotalMembership = totalMemberships
+                    };
+
+                    res.Status = true;
+                    res.Message = "Dashboard stats fetched successfully";
+                    res.Data = dashboardStats;
+                }
+                else
+                {
+                    res.Status = false;
+                    res.Message = "Not a valid User";
+                    res.Data = new object();
+                }
+            }
+            catch(Exception ex)
+            {
+                _ = ex;
+                res.Status = false;
+                res.Message = "An Error Occurred While Fetching Dashboard Details";
+            }
+            return res;
+        }
+
         [HttpPost("AddNewMember")]
         public async Task<ResponseModel> AddNewMember(AddGymMemberInputModel InputModel)
         {
@@ -100,8 +141,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
+                _ = ex;
                 res.Status = false;
-                res.Message = "An Error Occurred While Processing Your Request";
+                res.Message = "An Error Occurred While Adding New Member Details";
             }
             return res;
         }
@@ -149,10 +191,11 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "No User Found";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _ = ex;
                 res.Status = false;
-                res.Message = "An Error Occur While Processing Request";
+                res.Message = "An Error Occurred While Deleting Member Details";
             }
             return res;
         }
@@ -212,8 +255,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
+                _ = ex;
                 response.Status = false;
-                response.Message = "An Error Occurred While Processing Request";
+                response.Message = "An Error Occurred While Fetching Gym/Studio Details";
             }
             return response;
         }
@@ -277,10 +321,11 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "Invalid Admin";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
                 res.Status = false;
+                res.Message = "An Error Occurred While Adding New Staff Member Details";
             }
             return res;
         }
@@ -329,8 +374,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
-                res.Message = ex.Message;
+                _ = ex;
                 res.Status = false;
+                res.Message = "An Error Occurred While Adding Gym/Studio Details";
             }
             return res;
         }
@@ -408,8 +454,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
-                res.Message = ex.Message;
+                _ = ex;
                 res.Status = false;
+                res.Message = "An Error Occurred While Updating Gym/Studio Details";
             }
             return res;
         }
@@ -474,8 +521,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
-                res.Message = ex.Message;
+                _ = ex;
                 res.Status = false;
+                res.Message = "An Error Occurred While Adding or Updating Role Details";
             }
             return res;
         }
@@ -512,8 +560,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
-                res.Message = ex.Message;
+                _ = ex;
                 res.Status = false;
+                res.Message = "An Error Occurred While Fetching Role Details";
             }
             return res;
         }
@@ -550,8 +599,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
-                res.Message = ex.Message;
+                _ = ex;
                 res.Status = false;
+                res.Message = "An Error Occurred While Fetching Access From Module Type Details";
             }
             return res;
         }
@@ -580,8 +630,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
-                res.Message = ex.Message;
+                _ = ex;
                 res.Status = false;
+                res.Message = "An Error Occurred While Deleting Role Details";
             }
             return res;
         }
@@ -619,10 +670,11 @@ namespace FitnessStudioBackend.Controllers
                     res.Status = false;
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
                 res.Status = false;
+                res.Message = "An Error Occurred While Deleting Staff Details";
             }
             return res;
         }
@@ -665,10 +717,11 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "Invalid Admin ID";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
                 res.Status = false;
+                res.Message = "An Error Occurred While Updating Staff Details";
             }
             return res;
         }
