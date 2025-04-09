@@ -45,8 +45,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
+                _ = ex;
                 response.Status = false;
-                response.Message = "An Error Occur While Processing Request";
+                response.Message = "An Error Occur While Fetching All Attendance";
             }
             return response;
         }
@@ -95,7 +96,7 @@ namespace FitnessStudioBackend.Controllers
             {
                 _ = ex;
                 response.Status = false;
-                response.Message = "An Error Occur While Processing Request";
+                response.Message = "An Error Occur While Fetching AttendanceBy Selected Date";
             }
             return response;
         }
@@ -180,7 +181,8 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
-                res.Message = ex.Message;
+                _ = ex;
+                res.Message = "An Error Occur While Add Attendance";
                 res.Status = false;
             }
             return res;

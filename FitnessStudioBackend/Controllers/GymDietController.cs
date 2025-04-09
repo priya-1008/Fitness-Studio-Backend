@@ -86,9 +86,10 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "Invalid Admin ID";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
+                res.Message = "An error occurred while Adding New Diet.";
                 res.Status = false;
             }
             return res;
@@ -114,9 +115,10 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "Diets not added";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
+                res.Message = "An error occurred while fetching all diet details.";
                 res.Status = false;
             }
             return res;
@@ -145,9 +147,10 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "Invalid Diet Selected";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
+                res.Message = "An error occurred while deleting diet.";
                 res.Status = false;
             }
             return res;
@@ -205,9 +208,10 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "Invalid Admin ID";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _= ex;
+                res.Message = "An error occurred while Updating Diet.";
                 res.Status = false;
             }
             return res;
@@ -233,9 +237,10 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "Diet Days Not Found";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _=ex;
+                res.Message = "An error occurred while fetching all diet days.";
                 res.Status = false;
             }
             return res;
@@ -286,9 +291,10 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "Invalid AdminID";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
+                res.Message = "An error occurred while Add Intakes in diet.";
                 res.Status = false;
             }
             return res;
@@ -314,9 +320,10 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "Diets In takes not found in this day";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
+                res.Message = "An error occurred while fetching all diet intakes.";
                 res.Status = false;
             }
             return res;
@@ -359,9 +366,10 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "Invalid Admin ID";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
+                res.Message = "An error occurred while Updating all diet intakes.";
                 res.Status = false;
             }
             return res;
@@ -428,9 +436,10 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "Invalid User Selected";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
+                res.Message = "An error occurred while Assign diet To user.";
                 res.Status = false;
             }
             return res;
@@ -459,9 +468,10 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "Diet Not Found for this user";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
+                res.Message = "An error occurred while delete assigned diet.";
                 res.Status = false;
             }
             return res;
@@ -536,9 +546,10 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "Diet not found for this user";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
+                res.Message = "An error occurred while Fetching User Diet.";
                 res.Status = false;
             }
             return res;

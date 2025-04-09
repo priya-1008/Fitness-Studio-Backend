@@ -62,9 +62,10 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "Invalid Admin App";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
+                res.Message = "An error occurred while Adding New Workout Type.";
                 res.Status = false;
             }
             return res;
@@ -90,9 +91,10 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "Workout Type not found in this Gym yet";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
+                res.Message = "An error occurred while Get All workout Types.";
                 res.Status = false;
             }
             return res;
@@ -121,9 +123,10 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "Invalid Workout Type Selected";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
+                res.Message = "An error occurred while Deleting Workout Type.";
                 res.Status = false;
             }
             return res;
@@ -166,8 +169,9 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "Invalid Admin ID";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _ = ex;
                 res.Message = "An error occurred while processing your request.";
                 res.Status = false;
             }
@@ -216,9 +220,10 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "Invalid Admin ID";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
+                res.Message = "An error occurred while Adding Gym Workout.";
                 res.Status = false;
             }
             return res;
@@ -244,9 +249,10 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "Workouts in this gym not found";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
+                res.Message = "An error occurred while Get All Workout.";
                 res.Status = false;
             }
             return res;
@@ -275,9 +281,10 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "Gym Workout not found";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
+                res.Message = "An error occurred while deleting workout.";
                 res.Status = false;
             }
             return res;
@@ -331,9 +338,10 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "Invalid Admin ID";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
+                res.Message = "An error occurred while Updating workout plan.";
                 res.Status = false;
             }
             return res;
@@ -381,9 +389,10 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "Invalid Gym ID";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
+                res.Message = "An error occurred while adding workout details in workout.";
                 res.Status = false;
             }
             return res;
@@ -409,9 +418,10 @@ namespace FitnessStudioBackend.Controllers
                     res.Status = false;
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
+                res.Message = "An error occurred while fetch all workout details.";
                 res.Status = false;
             }
             return res;
@@ -431,16 +441,17 @@ namespace FitnessStudioBackend.Controllers
 
                     res.Data = new object();
                     res.Status = true;
-                    res.Message = "Gym Workout Details Deleteds";
+                    res.Message = "Gym Workout Details Deleted";
                 }
                 else
                 {
 
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
+                res.Message = "An error occurred while deleting workout details.";
                 res.Status = false;
             }
             return res;
@@ -490,10 +501,11 @@ namespace FitnessStudioBackend.Controllers
                     res.Status = false;
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
-                res.Status = false;
+                _ = ex;
+                res.Message = "An error occurred while Assign workout to user.";
+                res.Status = false; 
             }
             return res;
         }
@@ -566,9 +578,9 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "Workout not found for today";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                res.Message = "An error occurred while get user assigned workout.";
                 res.Status = false;
             }
             return res;

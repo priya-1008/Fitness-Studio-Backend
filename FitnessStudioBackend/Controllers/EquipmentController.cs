@@ -44,8 +44,9 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
+                _ = ex;
                 res.Status = false;
-                res.Message = ex.Message;
+                res.Message = "An Error Occur While Fetching Equipment Details";
             }
             return res;
         }
@@ -104,7 +105,8 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
-                res.Message = ex.Message;
+                _ = ex;
+                res.Message = "An Error Occur While Adding New Equipment";
                 res.Status = false;
             }
             return res;
@@ -151,7 +153,8 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
-                res.Message = ex.Message;
+                _ = ex;
+                res.Message = "An Error Occur While Updating Equipment Details";
                 res.Status = false;
             }
             return res;
@@ -183,7 +186,8 @@ namespace FitnessStudioBackend.Controllers
             }
             catch (Exception ex)
             {
-                res.Message = ex.Message;
+                _ = ex;
+                res.Message = "An Error Occur While Deleting Equipment Details";
                 res.Status = false;
             }
             return res;

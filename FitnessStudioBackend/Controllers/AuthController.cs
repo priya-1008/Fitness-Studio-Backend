@@ -22,6 +22,52 @@ namespace FitnessStudioBackend.Controllers
             this._context = context;
         }
 
+        [HttpGet("SuperAdminDashboard")]
+        [Authorize]
+        public async Task<ResponseModel> SuperAdminDashboard(int id)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var user = await _context.UserMasters.FirstOrDefaultAsync(x => x.UserID == id && x.UserType == UserType.SuperAdmin);
+                if (user != null)
+                {
+
+                    var totalSubtypes = await _context.SubscriptionMasters.CountAsync();
+                    var activeStudio = await _context.GymStudioMasters.CountAsync(u => u.IsActive);
+                    var totalSupportTicket = await _context.SupportMasters.CountAsync();
+                    //var pastYear = DateTime.Now.AddYears(-1);
+                    //var subscriptionStatus = await _context.SubscriptionMasters.Where(x => x.CreatedAt.Year >= pastYear).ToListAsync();
+                    var dashboard = new
+                    {
+                        TotalSubTypes=totalSubtypes,
+                        ActiveStudio=activeStudio,
+                        SupportTicket=totalSupportTicket,
+                        //PastYear=pastYear
+                    };
+
+                    res.Data =dashboard;
+                    res.Status = true;
+                    res.Message = "Dashboard Details Fetch Successfully";
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Status = false;
+                    res.Message = "Invalid User";
+                }
+
+                
+            }
+            catch(Exception ex)
+            {
+                _ = ex;
+                res.Status = false;
+                res.Message = "An Error To Display Super Admin Dashboard";
+            }
+            return res;
+        }
+
         [HttpGet("Test")]
         [AllowAnonymous]
         public IActionResult Test()
@@ -131,13 +177,14 @@ namespace FitnessStudioBackend.Controllers
                 else
                 {
                     res.Data = new object();
-                    res.Message = "An Error Occur While Signup";
+                    res.Message = "Signup Failed";
                     res.Status = false;
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An Error Occur While Signing Up";
+                _ = ex;
+                res.Message = "An Exception Occur While Signup";
                 res.Status = false;
             }
             return res;
@@ -205,8 +252,9 @@ namespace FitnessStudioBackend.Controllers
                     res.Status = false;
                 }
             }
-            catch (Exception)
-            {
+            catch (Exception ex)
+            { 
+                _ = ex;
                 res.Status = false;
                 res.Message = "An error occurred while logging in";
             }
@@ -301,8 +349,9 @@ namespace FitnessStudioBackend.Controllers
                     res.Message = "Invalid Admin!!";
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _ = ex;
                 res.Status = false;
                 res.Message = "An Error Occur While Adding New Studio or Gym";
             }
@@ -374,8 +423,9 @@ namespace FitnessStudioBackend.Controllers
                     res.Status = false;
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _ = ex;
                 res.Status = false;
                 res.Message = "An error occurred while logging in";
             }
@@ -450,8 +500,9 @@ namespace FitnessStudioBackend.Controllers
                     res.Status = false;
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _ = ex;
                 res.Status = false;
                 res.Message = "An error occurred while logging in";
             }
@@ -513,8 +564,9 @@ namespace FitnessStudioBackend.Controllers
                     res.Status = false;
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _ = ex;
                 res.Status = false;
                 res.Message = "An error occurred while logging in";
             }
@@ -589,8 +641,9 @@ namespace FitnessStudioBackend.Controllers
                     res.Status = false;
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _ = ex;
                 res.Message = "An Error Occurred While Sending OTP";
                 res.Status = false;
             }
@@ -637,8 +690,9 @@ namespace FitnessStudioBackend.Controllers
                     res.Status = false;
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _ = ex;
                 res.Message = "An Error Occurred While Verifying OTP";
                 res.Status = false;
             }
@@ -683,8 +737,9 @@ namespace FitnessStudioBackend.Controllers
                     res.Status = false;
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                _ = ex;
                 res.Message = "An Error Occurred While Changing Password";
                 res.Status = false;
             }
@@ -711,9 +766,10 @@ namespace FitnessStudioBackend.Controllers
                     res.Status = false;
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                res.Message = "An error occurred while processing your request.";
+                _ = ex;
+                res.Message = "An error occurred while Fetch Users.";
                 res.Status = false;
             }
             return res;
