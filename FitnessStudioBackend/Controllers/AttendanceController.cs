@@ -100,6 +100,7 @@ namespace FitnessStudioBackend.Controllers
             }
             return response;
         }
+
         [HttpPost]
         [Route("AddAttendance")]
         public async Task<ResponseModel> AddAttendanceDetails(AddAttendanceInputModel InputModel)
@@ -188,5 +189,33 @@ namespace FitnessStudioBackend.Controllers
             return res;
         }
 
+        [HttpGet("GetAllUserAttendance")]
+        public async Task<ResponseModel> GetAllUserAttendance(int UserID, DateTime Month)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var attendance = await _context.GymAttendanceMasters.Where(x => x.UserID == UserID && x.CreatedAt.Month == Month.Month).ToListAsync();
+                if (attendance.Count != 0)
+                {
+                    res.Data = attendance;
+                    res.Status = true;
+                    res.Message = "Attendance Fetched Successfully";
+                }
+                else
+                {
+                    res.Data = attendance;
+                    res.Status = false;
+                    res.Message = "Attedance not found for this month";
+                }
+            }
+            catch (Exception ex)
+            {
+                _ = ex;
+                res.Message = "An error occurred while fetching attendance.";
+                res.Status = false;
+            }
+            return res;
+        }
     }
 }
