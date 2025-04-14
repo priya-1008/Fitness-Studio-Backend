@@ -217,5 +217,63 @@ namespace FitnessStudioBackend.Controllers
             }
             return res;
         }
+
+        [HttpGet("GetMembersListWithCurrentPlan")]
+        public async Task<ResponseModel> GetMembersListWithCurrentPlan(int GymID)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var latestMembershipsQuery = from member in _context.GymMembershipMappingMasters
+                                             where member.GymID == GymID
+                                             group member by member.UserID into g
+                                             select new
+                                             {
+                                                 UserID = g.Key,
+                                                 LatestMembershipID = g.OrderByDescending(x => x.CreatedAt)
+                                                                       .Select(x => x.GymMembershipMappingID)
+                                                                       .FirstOrDefault()
+                                             };
+
+                var latestMemberships = await (from latest in latestMembershipsQuery
+                                               join member in _context.GymMembershipMappingMasters
+                                               on latest.LatestMembershipID equals member.GymMembershipMappingID
+                                               join userdata in _context.UserMasters
+                                               on member.UserID equals userdata.UserID
+                                               select new
+                                               {
+                                                   member.MembershipStartDate,
+                                                   member.MembershipEndDate,
+                                                   member.GymMembershipMappingID,
+                                                   member.GymMembershipID,
+                                                   member.GymID,
+                                                   userdata.FirstName,
+                                                   userdata.LastName,
+                                                   userdata.UserID,
+                                                   userdata.PhoneNo,
+                                                   userdata.Email
+                                               }).ToListAsync();
+
+                if (latestMemberships.Count != 0)
+                {
+                    res.Data = latestMemberships;
+                    res.Status = true;
+                    res.Message = "Data Fetched Successfully";
+                }
+                else
+                {
+                    res.Data = new List<object>();
+                    res.Status = false;
+                    res.Message = "Data not found";
+                }
+            }
+            catch (Exception ex)
+            {
+                _ = ex;
+                res.Message = "An error occurred while fetching members list.";
+                res.Status = false;
+            }
+            return res;
+        }
     }
 }

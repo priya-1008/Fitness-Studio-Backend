@@ -17,5 +17,6 @@ namespace DataModels.DBModels
         public DateTime PurchaseDate { get; set; }
         public string TotalWarranty { get; set; } = string.Empty;
         public int GymID { get; set; }
+        public bool IsInUse { get; set; }
     }
 }

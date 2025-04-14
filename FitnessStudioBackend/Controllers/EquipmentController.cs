@@ -77,7 +77,8 @@ namespace FitnessStudioBackend.Controllers
                             EquipmentPrice = inputModel.EquipmentPrice,
                             EquipmentImage = image,
                             PurchaseDate = inputModel.PurchaseDate,
-                            TotalWarranty = inputModel.TotalWarranty
+                            TotalWarranty = inputModel.TotalWarranty,
+                            IsInUse = inputModel.IsInUse
                         };
 
                         await _context.EquipmentDetailsMasters.AddAsync(newEquipment);
@@ -129,6 +130,7 @@ namespace FitnessStudioBackend.Controllers
                         equipment.PurchaseDate = inputModel.PurchaseDate;
                         equipment.TotalWarranty = inputModel.TotalWarranty;
                         equipment.EquipmentImage = inputModel.EquipmentImage;
+                        equipment.IsInUse = inputModel.IsInUse;
 
                         _context.EquipmentDetailsMasters.Update(equipment);
                         _context.SaveChanges();
@@ -188,6 +190,52 @@ namespace FitnessStudioBackend.Controllers
             {
                 _ = ex;
                 res.Message = "An Error Occur While Deleting Equipment Details";
+                res.Status = false;
+            }
+            return res;
+        }
+
+        [HttpPost("ChangeEquipmentStatus")]
+        public async Task<ResponseModel> ChangeEquipmentStatus(ChangeEquipmentStatusInputModel InputModel)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var user = await _context.UserMasters.AnyAsync(x => x.UserID == InputModel.UserID);
+                if (user)
+                {
+                    var equipment = await _context.EquipmentDetailsMasters.FirstOrDefaultAsync(x => x.EquipmentID == InputModel.EquipmentID);
+                    if (equipment != null)
+                    {
+                        equipment.IsInUse = InputModel.IsInUse;
+                        equipment.UpdatedAt = DateTime.Now;
+                        equipment.UpdatedBy = InputModel.UserID;
+
+                        _context.EquipmentDetailsMasters.Update(equipment);
+                        await _context.SaveChangesAsync();
+
+                        res.Data = new object();
+                        res.Status = true;
+                        res.Message = "Status Updated Successfully";
+                    }
+                    else
+                    {
+                        res.Data = new object();
+                        res.Status = false;
+                        res.Message = "Invalid Equipment Selected";
+                    }
+                }
+                else
+                {
+                    res.Data = new object();
+                    res.Status = false;
+                    res.Message = "Invalid UserID";
+                }
+            }
+            catch (Exception ex)
+            {
+                _ = ex;
+                res.Message = "An error occurred while changing equipment Status.";
                 res.Status = false;
             }
             return res;

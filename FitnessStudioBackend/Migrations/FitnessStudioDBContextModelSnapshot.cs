@@ -226,6 +226,9 @@ namespace FitnessStudioBackend.Migrations
                     b.Property<int>("GymID")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsInUse")
+                        .HasColumnType("bit");
+
                     b.Property<DateTime>("PurchaseDate")
                         .HasColumnType("datetime2");
 

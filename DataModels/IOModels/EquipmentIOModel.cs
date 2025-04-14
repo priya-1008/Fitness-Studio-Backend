@@ -13,7 +13,8 @@ namespace DataModels.IOModels
         public double EquipmentPrice { get; set; }
         public DateTime PurchaseDate { get; set; }
         public string TotalWarranty { get; set; } = string.Empty;
-        public int GymID { get; set; } 
+        public int GymID { get; set; }
+        public bool IsInUse { get; set; }
     }
 
     public class UpdateEquipmentIOInputModel
@@ -25,5 +26,12 @@ namespace DataModels.IOModels
         public double EquipmentPrice { get; set; }
         public DateTime PurchaseDate { get; set; }
         public string TotalWarranty { get; set; } = string.Empty;
+        public bool IsInUse { get; set; }
+    }
+    public class ChangeEquipmentStatusInputModel
+    {
+        public int EquipmentID { get; set; }
+        public int UserID { get; set; }
+        public bool IsInUse { get; set; }
     }
 }
