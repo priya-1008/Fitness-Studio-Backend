@@ -200,7 +200,6 @@ namespace FitnessStudioBackend.Controllers
             return res;
         }
 
-
         [HttpGet("GetAllGymDetails")]
         public async Task<ResponseModel> GetAllGymDetails()
         {

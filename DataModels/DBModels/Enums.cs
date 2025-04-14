@@ -48,4 +48,8 @@
     {
         Breakfast, Lunch, Snacks, Dinner
     }
+    public enum UserData
+    {
+        Member, Staff
+    }
 }

@@ -24,7 +24,7 @@ namespace FitnessStudioBackend.Controllers
 
         [HttpGet]
         [Route("GetAllNotificationDetails")]
-        public async Task<ResponseModel> GetAllNotificationDetails()
+        public async Task<ResponseModel> GetAllNotificationDetails(int UserID)
         {
             var res = new ResponseModel();
             try
@@ -101,7 +101,7 @@ namespace FitnessStudioBackend.Controllers
                         }
                     }
                     else
-                    {                                 
+                    {
                         res.Data = new object();
                         res.Message = "No User Found!";
                         res.Status = false;
@@ -152,7 +152,8 @@ namespace FitnessStudioBackend.Controllers
                             NotificationTitle = inputModel.NotificationTitle,
                             NotificationDescription = inputModel.NotificationDescription,
                             NotificationType = inputModel.NotificationType,
-                            NotificationSendType = inputModel.NotificationSendType
+                            NotificationSendType = inputModel.NotificationSendType,
+                            CreatedAt = DateTime.Now
                         };
 
                         await _context.NotificationMasters.AddAsync(newNotification);
