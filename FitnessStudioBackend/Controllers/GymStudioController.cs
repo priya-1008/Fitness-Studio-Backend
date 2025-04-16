@@ -31,14 +31,15 @@ namespace FitnessStudioBackend.Controllers
                 var user = await _context.UserMasters.FirstOrDefaultAsync(x => x.UserID == id && x.UserType == UserType.GymAdmin);
                 if (user != null)
                 {
-                    var totalMembers = await _context.UserMasters.Where(x => x.UserType == UserType.Member).CountAsync();
-                    var totalStaff = await _context.UserMasters.Where(x => x.UserType == UserType.GymStaff).CountAsync();
+                    var gymid = await _context.GymStudioMasters.Where(x => x.UserID == user.UserID).Select(x => x.GymID).FirstOrDefaultAsync();
+                    var totalMembers = await _context.GymMembershipMappingMasters.Where(x => x.GymID == gymid).ToListAsync();
+                    var totalStaff = await _context.StaffMasters.Where(x => x.GymID == gymid).ToListAsync();
                     var pastYear = DateTime.Now.AddYears(-1);
                     var totalMemberships = await _context.GymMemberShipMasters.Where(x => x.CreatedAt >= pastYear).CountAsync();
 
                     var dashboardStats = new
                     {
-                        TotalMembers = totalMembers,
+                        TotalMembers = totalMembers.DistinctBy(c => c.UserID).Count(),
                         TotalStaff = totalStaff,
                         TotalMembership = totalMemberships
                     };
@@ -54,7 +55,7 @@ namespace FitnessStudioBackend.Controllers
                     res.Data = new object();
                 }
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 _ = ex;
                 res.Status = false;
