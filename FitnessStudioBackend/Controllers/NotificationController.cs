@@ -29,20 +29,41 @@ namespace FitnessStudioBackend.Controllers
             var res = new ResponseModel();
             try
             {
-                var notification = await _context.NotificationMasters.ToListAsync();
-
-
-                if (notification.Count() != 0)
+                var user = await _context.UserMasters.FirstOrDefaultAsync(x => x.UserID == UserID);
+                if (user != null)
                 {
-                    res.Status = true;
-                    res.Message = "Notification Details Fetched Successfully";
-                    res.Data = notification;
+                    var notificationtype = new NotificationType();
+                    if (user.UserType == UserType.Member)
+                    {
+                        notificationtype = (NotificationType)1;
+                    }
+                    else if (user.UserType == UserType.GymStaff)
+                    {
+                        notificationtype = 0;
+                    }
+                    var list = new List<NotificationMaster>();
+                    var notification = await _context.NotificationMasters.Where(x => x.IsAll && x.NotificationType == notificationtype).ToListAsync();
+                    var usernotification = await _context.NotificationMasters.Where(x => x.UserID == UserID).ToListAsync();
+                    list.AddRange(notification);
+                    list.AddRange(usernotification);
+                    if (list.Count != 0)
+                    {
+                        res.Status = true;
+                        res.Message = "Notification Details Fetched Successfully";
+                        res.Data = list;
+                    }
+                    else
+                    {
+                        res.Data = list;
+                        res.Message = "Notification Details Not Found!";
+                        res.Status = false;
+                    }
                 }
                 else
                 {
                     res.Data = new object();
-                    res.Message = "Notification Details Not Found!";
                     res.Status = false;
+                    res.Message = "Minor Changes";
                 }
             }
             catch (Exception ex)
