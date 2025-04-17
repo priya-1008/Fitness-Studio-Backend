@@ -22,31 +22,134 @@ namespace FitnessStudioBackend.Controllers
             this._context = context;
         }
 
-        [HttpGet("SuperAdminDashboard")]
-        [Authorize]
-        public async Task<ResponseModel> SuperAdminDashboard(int id)
+        [HttpPost("SuperAdminDashboard")]
+        public async Task<ResponseModel> SuperAdminDashboard(SuperAdminInputModel InputModel)
         {
             var res = new ResponseModel();
             try
             {
-                var user = await _context.UserMasters.FirstOrDefaultAsync(x => x.UserID == id && x.UserType == UserType.SuperAdmin);
+                var user = await _context.UserMasters.FirstOrDefaultAsync(x => x.UserID == InputModel.UserID && x.UserType == UserType.SuperAdmin);
                 if (user != null)
                 {
 
                     var totalSubtypes = await _context.SubscriptionMasters.CountAsync();
                     var activeStudio = await _context.GymStudioMasters.CountAsync(u => u.IsActive);
                     var totalSupportTicket = await _context.SupportMasters.CountAsync();
-                    //var pastYear = DateTime.Now.AddYears(-1);
-                    //var subscriptionStatus = await _context.SubscriptionMasters.Where(x => x.CreatedAt.Year >= pastYear).ToListAsync();
+
+                    var currentMonth = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+                    var sixMonths = Enumerable.Range(0, 6)
+                        .Select(offset => currentMonth.AddMonths(offset))
+                        .ToList();
+
+
+                    var subscriptionsSold = await (from studio in _context.GymSubscriptionMasters
+                                                   join subscription in _context.SubscriptionMasters
+                                                       on studio.SubscriptionID equals subscription.SubscriptionID
+                                                   where studio.CreatedAt.Year == currentMonth.Year &&
+                                                         studio.CreatedAt.Month == currentMonth.Month
+                                                   group studio by subscription.SubscriptionTitle into g
+                                                   select new
+                                                   {
+                                                       SubscriptionType = g.Key,
+                                                       Sold = g.Count()
+                                                   }).ToListAsync();
+
+                    var finalResult = subscriptionsSold
+                        .GroupBy(m => m.SubscriptionType)
+                        .Select(g => new
+                        {
+                            subscriptionType = g.Key,
+                            months = g.Select(x => new
+                            {
+                                sold = x.Sold
+                            }).FirstOrDefault()
+                        }).ToList();
+                    var today = DateTime.Now.Date;
+                    var response = new DashboardResponse();
+
+                    if (InputModel.DashboardDataEnum == DashboardDataEnum.Weekly)
+                    {
+                        var startOfWeek = today.AddDays(-(int)today.DayOfWeek);
+                        var weekRanges = Enumerable.Range(0, 4).Select(i => new
+                        {
+                            Start = startOfWeek.AddDays(-7 * i),
+                            End = startOfWeek.AddDays(-7 * i + 7),
+                            Label = $"Week {4 - i}"
+                        }).Reverse().ToList();
+
+                        var rawData = await _context.GymSubscriptionMasters.ToListAsync();
+
+                        var revenue = rawData
+                            .Where(x => weekRanges.Any(r => x.CreatedAt >= r.Start && x.CreatedAt < r.End))
+                            .GroupBy(x => weekRanges.First(r => x.CreatedAt >= r.Start && x.CreatedAt < r.End).Label)
+                            .Select(g => new RevenueData
+                            {
+                                Label = g.Key,
+                                Revenue = g.Sum(x => x.PricePaid)
+                            })
+                            .ToList();
+
+                        response.Revenue = revenue;
+                    }
+                    else if (InputModel.DashboardDataEnum == DashboardDataEnum.Monthly)
+                    {
+                        var last6Months = Enumerable.Range(0, 6).Select(i => currentMonth.AddMonths(-i)).ToList();
+                        var sixMonthsAgo = last6Months.Last();
+
+                        var data = await (from mapping in _context.GymMembershipMappingMasters
+                                          join gym in _context.GymSubscriptionMasters
+                                              on mapping.GymID equals gym.GymID
+                                          join subscription in _context.GymSubscriptionMasters
+                                              on gym.SubscriptionID equals subscription.SubscriptionID
+                                          where mapping.CreatedAt >= sixMonthsAgo
+                                          select new
+                                          {
+                                              mapping.CreatedAt,
+                                              mapping.PricePaid
+                                          }).ToListAsync();
+
+                        var revenue = data
+                            .Where(x => last6Months.Any(m => x.CreatedAt.Year == m.Year && x.CreatedAt.Month == m.Month))
+                            .GroupBy(x => new { x.CreatedAt.Year, x.CreatedAt.Month })
+                            .Select(g => new RevenueData
+                            {
+                                Label = new DateTime(g.Key.Year, g.Key.Month, 1).ToString("MMMM yyyy"),
+                                Revenue = g.Sum(x => x.PricePaid)
+                            })
+                            .OrderBy(x => x.Label)
+                            .ToList();
+
+                        response.Revenue = revenue;
+                    }
+
+                    else if (InputModel.DashboardDataEnum == DashboardDataEnum.Yearly)
+                    {
+                        var currentYear = today.Year;
+                        var last3Years = Enumerable.Range(0, 3).Select(i => currentYear - i).ToList();
+
+                        var revenue = await _context.GymSubscriptionMasters
+                            .Where(x => last3Years.Contains(x.CreatedAt.Year))
+                            .GroupBy(x => x.CreatedAt.Year)
+                            .Select(g => new RevenueData
+                            {
+                                Label = g.Key.ToString(),
+                                Revenue = g.Sum(x => x.PricePaid)
+                            })
+                            .OrderBy(x => x.Label)
+                            .ToListAsync();
+
+                        response.Revenue = revenue;
+                    }
                     var dashboard = new
                     {
-                        TotalSubTypes=totalSubtypes,
-                        ActiveStudio=activeStudio,
-                        SupportTicket=totalSupportTicket,
-                        //PastYear=pastYear
+                        TotalSubTypes = totalSubtypes,
+                        ActiveStudio = activeStudio,
+                        SupportTicket = totalSupportTicket,
+                        Subscription = finalResult,
+                        Revenue = response.Revenue
                     };
 
-                    res.Data =dashboard;
+                    res.Data = dashboard;
                     res.Status = true;
                     res.Message = "Dashboard Details Fetch Successfully";
                 }
@@ -56,10 +159,8 @@ namespace FitnessStudioBackend.Controllers
                     res.Status = false;
                     res.Message = "Invalid User";
                 }
-
-                
             }
-            catch(Exception ex)
+            catch (Exception ex)
             {
                 _ = ex;
                 res.Status = false;
@@ -253,7 +354,7 @@ namespace FitnessStudioBackend.Controllers
                 }
             }
             catch (Exception ex)
-            { 
+            {
                 _ = ex;
                 res.Status = false;
                 res.Message = "An error occurred while logging in";

@@ -65,7 +65,6 @@ namespace FitnessStudioBackend.Controllers
                                                 select new
                                                 {
                                                     MembershipType = g.Key,
-                                                    Month = currentMonth.ToString("MMMM"),
                                                     Sold = g.Count()
                                                 }).ToListAsync();
 
@@ -76,9 +75,8 @@ namespace FitnessStudioBackend.Controllers
                             membershipType = g.Key,
                             months = g.Select(x => new
                             {
-                                month = x.Month,
                                 sold = x.Sold
-                            }).ToList()
+                            }).FirstOrDefault()
                         }).ToList();
 
                     var today = DateTime.Now.Date;
@@ -113,7 +111,13 @@ namespace FitnessStudioBackend.Controllers
                     {
                         var last6Months = Enumerable.Range(0, 6).Select(i => currentMonth.AddMonths(-i)).ToList();
 
-                        var revenue = await _context.GymMembershipMappingMasters
+                        var sixMonthsAgo = last6Months.Last(); 
+
+                        var data = await _context.GymMembershipMappingMasters
+                            .Where(x => x.CreatedAt >= sixMonthsAgo)
+                            .ToListAsync();
+
+                        var revenue = data
                             .Where(x => last6Months.Any(m => x.CreatedAt.Year == m.Year && x.CreatedAt.Month == m.Month))
                             .GroupBy(x => new { x.CreatedAt.Year, x.CreatedAt.Month })
                             .Select(g => new RevenueData
@@ -122,7 +126,7 @@ namespace FitnessStudioBackend.Controllers
                                 Revenue = g.Sum(x => x.PricePaid)
                             })
                             .OrderBy(x => x.Label)
-                            .ToListAsync();
+                            .ToList();
 
                         response.Revenue = revenue;
                     }

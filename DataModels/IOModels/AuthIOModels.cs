@@ -64,4 +64,9 @@ namespace DataModels.IOModels
         public DateTime SubscriptionStartDate { get; set; }
 
     }
+    public class SuperAdminInputModel
+    {
+        public int UserID { get; set; }
+        public DashboardDataEnum DashboardDataEnum { get; set; }
+    }
 }
