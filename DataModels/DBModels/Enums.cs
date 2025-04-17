@@ -52,4 +52,8 @@
     {
         Member, Staff
     }
+    public enum DashboardDataEnum
+    {
+        Weekly, Monthly, Yearly
+    }
 }

@@ -22,26 +22,137 @@ namespace FitnessStudioBackend.Controllers
             this._context = context;
         }
 
-        [HttpGet("GymAdminDashboard")]
-        public async Task<ResponseModel> GymAdminDashboard(int id)
+        [HttpPost("GymAdminDashboard")]
+        public async Task<ResponseModel> GymAdminDashboard(FetchGymStudioDashboardInputModel InputModel)
         {
             var res = new ResponseModel();
             try
             {
-                var user = await _context.UserMasters.FirstOrDefaultAsync(x => x.UserID == id && x.UserType == UserType.GymAdmin);
+                var user = await _context.UserMasters
+                    .FirstOrDefaultAsync(x => x.UserID == InputModel.UserID && x.UserType == UserType.GymAdmin);
+
                 if (user != null)
                 {
-                    var gymid = await _context.GymStudioMasters.Where(x => x.UserID == user.UserID).Select(x => x.GymID).FirstOrDefaultAsync();
-                    var totalMembers = await _context.GymMembershipMappingMasters.Where(x => x.GymID == gymid).ToListAsync();
-                    var totalStaff = await _context.StaffMasters.Where(x => x.GymID == gymid).ToListAsync();
+                    var totalMember = await _context.GymMembershipMappingMasters
+                        .Where(x => x.GymID == InputModel.GymID)
+                        .ToListAsync();
+                    var totalMembers = totalMember.DistinctBy(x => x.UserID).Count();
+                    var totalStaff = await _context.StaffMasters
+                        .Where(x => x.GymID == InputModel.GymID)
+                        .ToListAsync();
+
                     var pastYear = DateTime.Now.AddYears(-1);
-                    var totalMemberships = await _context.GymMemberShipMasters.Where(x => x.CreatedAt >= pastYear).CountAsync();
+                    var totalMemberships = await _context.GymMemberShipMasters
+                        .Where(x => x.CreatedAt >= pastYear && x.GymID == InputModel.GymID)
+                        .CountAsync();
+
+                    var attendance = await _context.GymAttendanceMasters
+                        .Where(x => x.GymID == InputModel.GymID && x.AttendanceDate == InputModel.AttendanceDate)
+                        .ToListAsync();
+
+                    var currentMonth = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
+                    var sixMonths = Enumerable.Range(0, 6)
+                        .Select(offset => currentMonth.AddMonths(offset))
+                        .ToList();
+
+
+                    var membershipSold = await (from mapping in _context.GymMembershipMappingMasters
+                                                join membership in _context.GymMemberShipMasters
+                                                    on mapping.GymMembershipID equals membership.GymMembershipID
+                                                where mapping.CreatedAt.Year == currentMonth.Year &&
+                                                      mapping.CreatedAt.Month == currentMonth.Month
+                                                group mapping by membership.MembershipTitle into g
+                                                select new
+                                                {
+                                                    MembershipType = g.Key,
+                                                    Month = currentMonth.ToString("MMMM"),
+                                                    Sold = g.Count()
+                                                }).ToListAsync();
+
+                    var finalResult = membershipSold
+                        .GroupBy(m => m.MembershipType)
+                        .Select(g => new
+                        {
+                            membershipType = g.Key,
+                            months = g.Select(x => new
+                            {
+                                month = x.Month,
+                                sold = x.Sold
+                            }).ToList()
+                        }).ToList();
+
+                    var today = DateTime.Now.Date;
+                    var response = new DashboardResponse();
+
+                    if (InputModel.DashboardDataEnum == DashboardDataEnum.Weekly)
+                    {
+                        var startOfWeek = today.AddDays(-(int)today.DayOfWeek);
+                        var weekRanges = Enumerable.Range(0, 4).Select(i => new
+                        {
+                            Start = startOfWeek.AddDays(-7 * i),
+                            End = startOfWeek.AddDays(-7 * i + 7),
+                            Label = $"Week {4 - i}"
+                        }).Reverse().ToList();
+
+                        var rawData = await _context.GymMembershipMappingMasters
+                            .Where(x => x.GymID == InputModel.GymID)
+                            .ToListAsync();
+
+                        var revenue = rawData
+                            .Where(x => weekRanges.Any(r => x.CreatedAt >= r.Start && x.CreatedAt < r.End))
+                            .GroupBy(x => weekRanges.First(r => x.CreatedAt >= r.Start && x.CreatedAt < r.End).Label)
+                            .Select(g => new RevenueData
+                            {
+                                Label = g.Key,
+                                Revenue = g.Sum(x => x.PricePaid)
+                            })
+                            .ToList();
+                        response.Revenue = revenue;
+                    }
+                    else if (InputModel.DashboardDataEnum == DashboardDataEnum.Monthly)
+                    {
+                        var last6Months = Enumerable.Range(0, 6).Select(i => currentMonth.AddMonths(-i)).ToList();
+
+                        var revenue = await _context.GymMembershipMappingMasters
+                            .Where(x => last6Months.Any(m => x.CreatedAt.Year == m.Year && x.CreatedAt.Month == m.Month))
+                            .GroupBy(x => new { x.CreatedAt.Year, x.CreatedAt.Month })
+                            .Select(g => new RevenueData
+                            {
+                                Label = new DateTime(g.Key.Year, g.Key.Month, 1).ToString("MMMM yyyy"),
+                                Revenue = g.Sum(x => x.PricePaid)
+                            })
+                            .OrderBy(x => x.Label)
+                            .ToListAsync();
+
+                        response.Revenue = revenue;
+                    }
+                    else if (InputModel.DashboardDataEnum == DashboardDataEnum.Yearly)
+                    {
+                        var currentYear = today.Year;
+                        var last3Years = Enumerable.Range(0, 3).Select(i => currentYear - i).ToList();
+
+                        var revenue = await _context.GymMembershipMappingMasters
+                            .Where(x => last3Years.Contains(x.CreatedAt.Year))
+                            .GroupBy(x => x.CreatedAt.Year)
+                            .Select(g => new RevenueData
+                            {
+                                Label = g.Key.ToString(),
+                                Revenue = g.Sum(x => x.PricePaid)
+                            })
+                            .OrderBy(x => x.Label)
+                            .ToListAsync();
+
+                        response.Revenue = revenue;
+                    }
 
                     var dashboardStats = new
                     {
-                        TotalMembers = totalMembers.DistinctBy(c => c.UserID).Count(),
-                        TotalStaff = totalStaff,
-                        TotalMembership = totalMemberships
+                        TotalMembers = totalMembers,
+                        TotalStaff = totalStaff.Count,
+                        TotalMembership = totalMemberships,
+                        Attendance = attendance,
+                        Membership = finalResult,
+                        Revenue = response.Revenue
                     };
 
                     res.Status = true;
@@ -63,6 +174,7 @@ namespace FitnessStudioBackend.Controllers
             }
             return res;
         }
+
 
         [HttpPost("AddNewMember")]
         public async Task<ResponseModel> AddNewMember(AddGymMemberInputModel InputModel)

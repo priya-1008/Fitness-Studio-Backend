@@ -95,4 +95,29 @@ namespace DataModels.IOModels
         public DateTime SubscriptionEndDate { get; set; }
         public string SubscriptionTitle { get; set; } = string.Empty;
     }
+    public class FetchGymStudioDashboardInputModel
+    {
+        public int UserID { get; set; }
+        public int GymID { get; set; }
+        public DateTime AttendanceDate { get; set; }
+        public DashboardDataEnum DashboardDataEnum { get; set; }
+    }
+    public class DashboardResponse
+    {
+        public List<MembershipSoldData> MembershipSold { get; set; } = new();
+        public List<RevenueData> Revenue { get; set; } = new();
+    }
+
+    public class MembershipSoldData
+    {
+        public string MembershipType { get; set; } = string.Empty;
+        public string Month { get; set; } = string.Empty;
+        public int Count { get; set; }
+    }
+
+    public class RevenueData
+    {
+        public string Label { get; set; } = string.Empty;
+        public double Revenue { get; set; }
+    }
 }
