@@ -47,14 +47,13 @@ namespace FitnessStudioBackend.Controllers
                         .CountAsync();
 
                     var attendance = await _context.GymAttendanceMasters
-                        .Where(x => x.GymID == InputModel.GymID && x.AttendanceDate == InputModel.AttendanceDate)
+                        .Where(x => x.GymID == InputModel.GymID && x.AttendanceDate.Date == InputModel.AttendanceDate.Date)
                         .ToListAsync();
 
                     var currentMonth = new DateTime(DateTime.Now.Year, DateTime.Now.Month, 1);
                     var sixMonths = Enumerable.Range(0, 6)
                         .Select(offset => currentMonth.AddMonths(offset))
                         .ToList();
-
 
                     var membershipSold = await (from mapping in _context.GymMembershipMappingMasters
                                                 join membership in _context.GymMemberShipMasters
@@ -111,7 +110,7 @@ namespace FitnessStudioBackend.Controllers
                     {
                         var last6Months = Enumerable.Range(0, 6).Select(i => currentMonth.AddMonths(-i)).ToList();
 
-                        var sixMonthsAgo = last6Months.Last(); 
+                        var sixMonthsAgo = last6Months.Last();
 
                         var data = await _context.GymMembershipMappingMasters
                             .Where(x => x.CreatedAt >= sixMonthsAgo)
