@@ -46,4 +46,42 @@ namespace DataModels.IOModels
         public double Price { get; set; }
         //public List<UserMaster> userData { get; set; } = new List<UserMaster>();
     }
+    public class MemberDashboardResponse
+    {
+        public DietOfTheDayResponse? DietOfTheDay { get; set; }
+        public WorkoutOfTheDayResponse? WorkoutOfTheDay { get; set; }
+        public LatestMembershipResponse? LatestMembership { get; set; }
+    }
+
+    public class DietOfTheDayResponse
+    {
+        public string Day { get; set; } = string.Empty;
+        public List<DietDetailResponse> IntakeDetails { get; set; } = new();
+    }
+
+    public class DietDetailResponse
+    {
+        public IntakeType IntakeType { get; set; }
+        public string IntakeDetails { get; set; } = string.Empty;
+    }
+
+    public class WorkoutOfTheDayResponse
+    {
+        public string Day { get; set; } = string.Empty;
+        public List<WorkoutDetailResponse> Exercises { get; set; } = new();
+    }
+
+    public class WorkoutDetailResponse
+    {
+        public string ExerciseName { get; set; } = string.Empty;
+        public string Reps { get; set; } = string.Empty;    
+    }
+
+    public class LatestMembershipResponse
+    {
+        public string MembershipName { get; set; } = string.Empty;
+        public double PricePaid { get; set; }
+        public DateTime StartDate { get; set; }
+        public DateTime EndDate { get; set; }
+    }
 }

@@ -20,6 +20,133 @@ namespace FitnessStudioBackend.Controllers
             this._context = context;
         }
 
+        [HttpGet("FetchMemberDashboard")]
+        public async Task<ResponseModel> FetchMemberDashboard(int UserID)
+        {
+            var res = new ResponseModel();
+            try
+            {
+                var user = await _context.UserMasters.FirstOrDefaultAsync(x => x.UserID == UserID);
+                if (user != null && user.UserType == UserType.Member)
+                {
+                    var today = DateTime.Now.DayOfWeek.ToString();
+
+                    var dashboard = new MemberDashboardResponse();
+
+                    var dietMapping = await _context.DietUserMappingMasters
+                        .FirstOrDefaultAsync(x => x.UserID == UserID);
+
+                    if (dietMapping != null)
+                    {
+                        var dietDay = await _context.DietDayMasters
+                            .Where(x => x.DietID == dietMapping.DietID && x.DietDays.ToString() == today)
+                            .Select(x => new
+                            {
+                                x.DietDayID,
+                                x.DietDays,
+                                DietDetails = _context.DietDetailsMasters
+                                    .Where(d => d.DietDayID == x.DietDayID)
+                                    .Select(d => new DietDetailResponse
+                                    {
+                                        IntakeType = d.IntakeType,
+                                        IntakeDetails = d.IntakeDetails
+                                    }).ToList()
+                            }).FirstOrDefaultAsync();
+
+                        if (dietDay != null)
+                        {
+                            dashboard.DietOfTheDay = new DietOfTheDayResponse
+                            {
+                                Day = dietDay.DietDays.ToString(),
+                                IntakeDetails = dietDay.DietDetails
+                            };
+                        }
+                    }
+                    else
+                    {
+                        dashboard.DietOfTheDay = new DietOfTheDayResponse();
+                    }
+
+                    var workoutMapping = await _context.GymWorkoutMappingMasters
+                        .FirstOrDefaultAsync(x => x.UserID == UserID);
+
+                    if (workoutMapping != null)
+                    {
+                        var workoutDay = await _context.GymWorkoutMasters
+                            .Where(x => x.GymWorkoutID == workoutMapping.GymWorkoutID && x.WorkoutDay.ToString() == today)
+                            .Select(x => new
+                            {
+                                x.GymID,
+                                x.WorkoutDay,
+                                WorkoutDetails = _context.GymWorkoutDetailsMasters
+                                    .Where(d => d.GymWorkoutID == x.GymWorkoutID)
+                                    .Select(d => new WorkoutDetailResponse
+                                    {
+                                        ExerciseName = d.ExcerciseName,
+                                        Reps = d.Reps,
+                                    }).ToList()
+                            }).FirstOrDefaultAsync();
+
+                        if (workoutDay != null)
+                        {
+                            dashboard.WorkoutOfTheDay = new WorkoutOfTheDayResponse
+                            {
+                                Day = workoutDay.WorkoutDay.ToString(),
+                                Exercises = workoutDay.WorkoutDetails
+                            };
+                        }
+                        else
+                        {
+                            dashboard.WorkoutOfTheDay = new WorkoutOfTheDayResponse();
+                        }
+                    }
+
+                    var latestMembership = await _context.GymMembershipMappingMasters
+         .Where(x => x.UserID == UserID)
+         .OrderByDescending(x => x.CreatedAt)
+         .Select(x => new
+         {
+             x.PricePaid,
+             x.MembershipStartDate,
+             x.MembershipEndDate,
+             Membership = _context.GymMemberShipMasters
+                 .Where(m => m.GymMembershipID == x.GymMembershipID)
+                 .Select(m => new LatestMembershipResponse
+                 {
+                     MembershipName = m.MembershipTitle,
+                     PricePaid = x.PricePaid,
+                     StartDate = x.MembershipStartDate,
+                     EndDate = x.MembershipEndDate
+                 }).FirstOrDefault()
+         })
+         .FirstOrDefaultAsync();
+
+                    if (latestMembership?.Membership != null)
+                    {
+                        dashboard.LatestMembership = latestMembership.Membership;
+                    }
+
+                    res.Data = dashboard;
+                    res.Status = true;
+                    res.Message = "Dashboard fetched successfully.";
+                }
+                else
+                {
+                    res.Status = false;
+                    res.Message = "User not found.";
+                    return res;
+
+                }
+            }
+            catch (Exception ex)
+            {
+                _ = ex;
+                res.Message = "An error occurred while processing your request.";
+                res.Status = false;
+            }
+            return res;
+        }
+
         [HttpGet]
         [Route("GetAllMembershipMappingDetails")]
         public async Task<ResponseModel> GetAllMembershipMappingDetails()
