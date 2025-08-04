@@ -13,6 +13,7 @@ namespace FitnessStudioBackend.Controllers
     [Authorize]
     [Route("[controller]")]
     [ApiController]
+    
     public class AttendanceController : ControllerBase
     {
         private readonly FitnessStudioDBContext _context;
